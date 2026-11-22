@@ -13,7 +13,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <meta name="theme-color" content="#0b1814">
 
-    <title>Sylvanus Spielleiter-Codex v25 (PWA)</title>
+    <title>Sylvanus Spielleiter-Codex v26 (PWA)</title>
 
     <!-- Google Fonts: Cinzel for Headings & Inter for Body -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -709,7 +709,7 @@
             </div>
             <div>
                 <h1 class="font-cinzel text-lg sm:text-xl font-bold tracking-wider text-gold-400">Sylvanus</h1>
-                <p class="text-[10px] text-gray-300 dark:text-forest-300 font-medium tracking-widest">Spielleiter-Codex <span class="text-gold-400 font-bold">v25</span></p>
+                <p class="text-[10px] text-gray-300 dark:text-forest-300 font-medium tracking-widest">Spielleiter-Codex <span class="text-gold-400 font-bold">v26</span></p>
             </div>
         </div>
 
@@ -943,12 +943,29 @@
 
     <!-- TAB 5: MONSTER & KAMPF -->
     <section id="tab-monster" class="tab-content hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-forest-900/60 p-4 rounded-xl border border-forest-700/40">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-forest-900/60 p-4 rounded-xl border border-forest-700/40">
             <div>
                 <h2 class="font-cinzel text-xl font-bold text-gold-400">Monster & Kampf (Aktiv & Bibliothek)</h2>
                 <p class="text-xs text-gray-400">Ordne Kreaturen per Drag & Drop an. Ziehe sie auf andere Karten oder in Bereiche zum Sortieren.</p>
             </div>
-            <button id="openNewMonsterModalBtn" class="px-3 py-1.5 rounded-lg bg-gold-500 text-forest-950 font-semibold text-xs">+ Monster hinzufügen</button>
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- XP Budget Anzeige & Rechner-Button -->
+                <div class="flex items-center bg-forest-950 border border-forest-700/80 rounded-lg p-0.5 gap-1 text-xs shadow-inner">
+                    <button type="button" id="openXpCalcBtn" onclick="openXpBudgetModal()" class="px-2.5 py-1 rounded bg-[#183a2f] hover:bg-[#255243] text-[#eacb67] font-semibold flex items-center gap-1 transition-all" title="XP-Budget Rechner öffnen">
+                        <span>Budget:</span>
+                        <span id="headerXpBudgetDisplay" class="font-bold text-gray-100">0 XP</span>
+                    </button>
+                    <button type="button" id="resetXpBudgetBtn" onclick="resetXpBudget()" class="px-1.5 py-1 text-gray-400 hover:text-red-400 rounded hover:bg-forest-900 transition-colors font-bold text-xs" title="XP-Budget zurücksetzen">✕</button>
+                </div>
+
+                <!-- Aktiv XP-Total Anzeige -->
+                <div id="headerActiveXpContainer" class="px-3 py-1.5 rounded-lg bg-forest-950 border border-forest-700/80 text-xs flex items-center gap-1.5 font-semibold text-gray-200 shadow-inner">
+                    <span class="text-gray-400">Aktiv:</span>
+                    <span id="headerActiveXpDisplay" class="text-gold-300 font-bold">0 XP</span>
+                </div>
+
+                <button id="openNewMonsterModalBtn" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-forest-950 font-semibold text-xs transition-colors shadow-md">+ Monster hinzufügen</button>
+            </div>
         </div>
 
         <div class="space-y-3">
@@ -1294,6 +1311,81 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     </div>
 </div>
 
+<!-- MODAL: XP-BUDGET RECHNER -->
+<div id="xpBudgetModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-forest-900 border border-gold-500/40 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-gold-500/20 pb-3">
+            <h3 class="font-cinzel text-lg font-bold text-gold-400">XP-Budget Rechner</h3>
+            <button type="button" onclick="closeXpBudgetModal()" class="text-gray-400 hover:text-white font-bold text-sm">✕</button>
+        </div>
+
+        <div class="space-y-4 text-xs text-gray-200">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-gray-400 mb-1 font-medium">Spieler</label>
+                    <input type="number" id="xpCalcPlayerCount" min="1" max="20" value="4" oninput="calculateXpBudget()" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100 font-semibold focus:border-gold-500">
+                </div>
+                <div>
+                    <label class="block text-gray-400 mb-1 font-medium">Char-Level</label>
+                    <select id="xpCalcCharLevel" onchange="calculateXpBudget()" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100 font-semibold focus:border-gold-500">
+                        <option value="1">Level 1</option>
+                        <option value="2">Level 2</option>
+                        <option value="3">Level 3</option>
+                        <option value="4">Level 4</option>
+                        <option value="5" selected>Level 5</option>
+                        <option value="6">Level 6</option>
+                        <option value="7">Level 7</option>
+                        <option value="8">Level 8</option>
+                        <option value="9">Level 9</option>
+                        <option value="10">Level 10</option>
+                        <option value="11">Level 11</option>
+                        <option value="12">Level 12</option>
+                        <option value="13">Level 13</option>
+                        <option value="14">Level 14</option>
+                        <option value="15">Level 15</option>
+                        <option value="16">Level 16</option>
+                        <option value="17">Level 17</option>
+                        <option value="18">Level 18</option>
+                        <option value="19">Level 19</option>
+                        <option value="20">Level 20</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-gray-400 mb-1 font-medium">Schwierigkeit</label>
+                    <select id="xpCalcDifficulty" onchange="calculateXpBudget()" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100 font-semibold focus:border-gold-500">
+                        <option value="niedrig">Niedrig</option>
+                        <option value="mittel" selected>Mittel</option>
+                        <option value="hoch">Hoch</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="bg-forest-950/80 border border-forest-700/60 rounded-xl p-3.5 space-y-2">
+                <div class="flex justify-between items-center text-xs text-gray-400">
+                    <span>Budget pro Charakter:</span>
+                    <span id="xpCalcPerChar" class="font-bold text-gray-200">750 XP</span>
+                </div>
+                <div class="flex justify-between items-center text-sm font-bold text-gold-400 border-t border-forest-800/60 pt-2">
+                    <span>Gesamtbudget:</span>
+                    <span id="xpCalcTotal" class="text-base text-gold-300">3.000 XP</span>
+                </div>
+                <div class="text-[11px] text-gray-400 pt-1.5 border-t border-forest-800/60 flex justify-between items-center">
+                    <span>Empfohlener Richtwert:</span>
+                    <span id="xpCalcCrSuggest" class="text-[#eacb67] font-semibold">~ CR 7 (2.900 XP)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-between items-center pt-2 border-t border-forest-800">
+            <button type="button" onclick="resetXpBudget(); closeXpBudgetModal();" class="px-3 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-gray-300 text-xs font-semibold transition-colors">Zurücksetzen</button>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="closeXpBudgetModal()" class="px-3 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-gray-300 text-xs transition-colors">Abbrechen</button>
+                <button type="button" onclick="applyXpBudgetFromModal()" class="px-4 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-forest-950 font-bold text-xs transition-colors shadow-md">Budget übernehmen</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- MODAL: MONSTER -->
 <div id="monsterModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-forest-900 border border-gold-500/40 rounded-xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
@@ -1324,10 +1416,13 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div><label class="block text-[11px] text-gray-400 mb-1">Name</label><input id="monsterNameInput" type="text" required class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div class="sm:col-span-2"><label class="block text-[11px] text-gray-400 mb-1">Name</label><input id="monsterNameInput" type="text" required class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100"></div>
                 <div><label class="block text-[11px] text-gray-400 mb-1">Kreaturentyp</label><input id="monsterTypeInput" type="text" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100"></div>
-                <div><label class="block text-[11px] text-gray-400 mb-1">Erfahrungspunkte (XP)</label><input id="monsterXpInput" type="number" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100" placeholder="z.B. 700"></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="block text-[11px] text-gold-300 font-semibold mb-1">HG / CR</label><input id="monsterCrInput" type="text" class="w-full bg-forest-950 border border-gold-500/30 text-xs rounded-lg p-2 text-gold-300 font-bold" placeholder="z.B. 5"></div>
+                    <div><label class="block text-[11px] text-gray-400 mb-1">XP</label><input id="monsterXpInput" type="number" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100" placeholder="z.B. 1800"></div>
+                </div>
             </div>
 
             <div class="grid grid-cols-4 gap-2">
@@ -1414,10 +1509,14 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 <div><label class="block text-[11px] text-gray-400 mb-1">Ausrüstung</label><input id="monsterEquipmentInput" type="text" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100"></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                <div><label class="block text-[11px] text-gray-400 mb-1">Resistenzen</label><input id="monsterResistancesInput" type="text" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100"></div>
-                <div><label class="block text-[11px] text-gray-400 mb-1">Sinne</label><input id="monsterSensesInput" type="text" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100"></div>
-                <div><label class="block text-[11px] text-gray-400 mb-1">Sprachen</label><input id="monsterLanguagesInput" type="text" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100"></div>
+                <div><label class="block text-[11px] text-gray-400 mb-1">Resistenzen</label><input id="monsterResistancesInput" type="text" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100" placeholder="z.B. Feuer, Kälte"></div>
+                <div><label class="block text-[11px] text-gray-400 mb-1">Sinne</label><input id="monsterSensesInput" type="text" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100" placeholder="z.B. Dunkelsicht 18m"></div>
+                <div><label class="block text-[11px] text-gray-400 mb-1">Sprachen</label><input id="monsterLanguagesInput" type="text" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100" placeholder="z.B. Gemeinsprache"></div>
                 <div><label class="block text-[11px] text-gold-300 font-semibold mb-1">Übungsbonus</label><input id="monsterProfBonusInput" type="text" value="+2" oninput="onProfBonusInput()" class="w-full bg-forest-950 border border-gold-500/40 text-xs rounded-lg p-2 text-gold-300 font-bold" placeholder="+2"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div><label class="block text-[11px] text-gray-400 mb-1">Immunitäten (Schaden & Zustände)</label><input id="monsterImmunitiesInput" type="text" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100" placeholder="z.B. Gift, Bezaubert"></div>
+                <div><label class="block text-[11px] text-gray-400 mb-1">Anfälligkeiten</label><input id="monsterVulnerabilitiesInput" type="text" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100" placeholder="z.B. Wucht, Strahlend"></div>
             </div>
 
             <div class="space-y-1 pt-2 border-t border-forest-700/50">
@@ -1741,6 +1840,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         nodes: DEFAULT_NODES,
         locations: DEFAULT_LOCATIONS,
         sessionHook: '',
+        xpBudget: 0,
         checklist: [{ id: '1', text: 'Spionage-Hinweis auflösen', done: true }],
         recap: ['Die Helden entkamen knapp.'],
         combatants: [{ id: '1', name: 'Held Paladin', init: 20, hp: 50, maxHp: 50, tempHp: 0, img: '', conditions: [], history: ['Start'], initColor: null }],
@@ -1837,6 +1937,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             id: m.id || 'm-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
             name: m.name || m.title || 'Kreatur',
             type: m.type || m.kreaturentyp || m.creatureType || 'Mittel',
+            cr: m.cr !== undefined ? String(m.cr) : (m.hg !== undefined ? String(m.hg) : ''),
             xp: m.xp !== undefined ? (String(m.xp).includes('XP') ? String(m.xp) : String(m.xp) + ' XP') : '0 XP',
             ac: parseInt(m.ac ?? m.rk, 10) || 10,
             hp: parseInt(m.hp ?? m.tp, 10) || 10,
@@ -1845,6 +1946,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             stats: normalizeStats(m.stats),
             skills: m.skills || m.fertigkeiten || '',
             resistances: m.resistances || m.resistenzen || '',
+            immunities: m.immunities || m.immunitaeten || '',
+            vulnerabilities: m.vulnerabilities || m.anfaelligkeiten || '',
             senses: m.senses || m.sinne || '',
             languages: m.languages || m.sprachen || '',
             profBonus: m.profBonus || m.uebungsbonus || m.proficiencyBonus || '+2',
@@ -1968,7 +2071,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
 
     function loadState() {
         try {
-            let saved = localStorage.getItem('sylvanus_codex_data_v25');
+            let saved = localStorage.getItem('sylvanus_codex_data_v26');
+            if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v25');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v24');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v23');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v22');
@@ -2033,6 +2137,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     function saveStateLocally() {
         try {
             const serialized = JSON.stringify(state);
+            try { localStorage.setItem('sylvanus_codex_data_v26', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v25', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v24', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v23', serialized); } catch (e) {}
@@ -2275,9 +2380,17 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
         const tabEl = document.getElementById(`tab-${target}`);
         if (tabEl) tabEl.classList.remove('hidden');
-        if (target === 'orte') {
+        if (target === 'auftakt') {
+            renderAuftaktTab();
+        } else if (target === 'orte') {
             renderOrteTree();
             setTimeout(drawOrteThreads, 60);
+        } else if (target === 'monster') {
+            renderMonstersTab();
+        } else if (target === 'knoten') {
+            renderNodesTab();
+        } else if (target === 'initiative') {
+            renderInitiativeTab();
         }
         saveStateLocally();
     }
@@ -3194,6 +3307,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 ${m.skills ? `<p><strong class="text-[#eacb67]">Fähigkeiten:</strong> <span class="text-gray-200">${m.skills}</span></p>` : ''}
                 ${m.equipment ? `<p><strong class="text-[#eacb67]">Ausrüstung:</strong> <span class="text-gray-200">${m.equipment}</span></p>` : ''}
                 ${m.resistances ? `<p><strong class="text-[#eacb67]">Resistenzen:</strong> <span class="text-gray-200">${m.resistances}</span></p>` : ''}
+                ${m.immunities ? `<p><strong class="text-[#eacb67]">Immunitäten:</strong> <span class="text-gray-200">${m.immunities}</span></p>` : ''}
+                ${m.vulnerabilities ? `<p><strong class="text-[#eacb67]">Anfälligkeiten:</strong> <span class="text-gray-200">${m.vulnerabilities}</span></p>` : ''}
                 ${m.senses ? `<p><strong class="text-[#eacb67]">Sinne:</strong> <span class="text-gray-200">${m.senses}</span></p>` : ''}
                 ${m.languages ? `<p><strong class="text-[#eacb67]">Sprachen:</strong> <span class="text-gray-200">${m.languages}</span></p>` : ''}
                 <p><strong class="text-[#eacb67]">Übungsbonus:</strong> <span class="text-gray-200">${m.profBonus ? (m.profBonus.toString().startsWith('+') || m.profBonus.toString().startsWith('-') ? m.profBonus : '+' + m.profBonus) : '+2'}</span></p>
@@ -3218,8 +3333,11 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     <h3 class="font-cinzel text-xl font-bold tracking-wide text-[#eacb67]">${m.name}</h3>
                     <p class="text-xs text-gray-400">${m.type}</p>
                 </div>
-                <div class="bg-[#213a30] text-[#eacb67] border border-[#385e50] text-xs font-bold px-3 py-1 rounded-md">
-                    ${m.xp ? (m.xp.toString().includes('XP') ? m.xp : m.xp + ' XP') : '0 XP'}
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    ${m.cr ? `<div class="bg-[#163328] text-gold-300 border border-gold-500/40 text-xs font-bold px-2 py-1 rounded-md">CR ${m.cr}</div>` : ''}
+                    <div class="bg-[#213a30] text-[#eacb67] border border-[#385e50] text-xs font-bold px-3 py-1 rounded-md">
+                        ${m.xp ? (m.xp.toString().includes('XP') ? m.xp : m.xp + ' XP') : '0 XP'}
+                    </div>
                 </div>
             </div>
             ${buildMonsterStatblockDetailsHTML(m)}
@@ -3340,6 +3458,185 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         container.appendChild(row);
     }
 
+    const XP_BUDGET_TABLE = {
+        1:  { niedrig: 50,   mittel: 75,    hoch: 100 },
+        2:  { niedrig: 100,  mittel: 150,   hoch: 200 },
+        3:  { niedrig: 150,  mittel: 225,   hoch: 400 },
+        4:  { niedrig: 250,  mittel: 375,   hoch: 500 },
+        5:  { niedrig: 500,  mittel: 750,   hoch: 1100 },
+        6:  { niedrig: 600,  mittel: 1000,  hoch: 1400 },
+        7:  { niedrig: 750,  mittel: 1300,  hoch: 1700 },
+        8:  { niedrig: 1000, mittel: 1700,  hoch: 2100 },
+        9:  { niedrig: 1300, mittel: 2000,  hoch: 2600 },
+        10: { niedrig: 1600, mittel: 2300,  hoch: 3100 },
+        11: { niedrig: 1900, mittel: 2900,  hoch: 4100 },
+        12: { niedrig: 2200, mittel: 3700,  hoch: 4700 },
+        13: { niedrig: 2600, mittel: 4200,  hoch: 5400 },
+        14: { niedrig: 2900, mittel: 4900,  hoch: 6200 },
+        15: { niedrig: 3300, mittel: 5400,  hoch: 7800 },
+        16: { niedrig: 3800, mittel: 6100,  hoch: 9800 },
+        17: { niedrig: 4500, mittel: 7200,  hoch: 11700 },
+        18: { niedrig: 5000, mittel: 8700,  hoch: 14200 },
+        19: { niedrig: 5500, mittel: 10700, hoch: 17200 },
+        20: { niedrig: 6400, mittel: 13200, hoch: 22000 }
+    };
+
+    const CR_XP_TABLE = [
+        { cr: '0', xp: 10 },
+        { cr: '1/8', xp: 25 },
+        { cr: '1/4', xp: 50 },
+        { cr: '1/2', xp: 100 },
+        { cr: '1', xp: 200 },
+        { cr: '2', xp: 450 },
+        { cr: '3', xp: 700 },
+        { cr: '4', xp: 1100 },
+        { cr: '5', xp: 1800 },
+        { cr: '6', xp: 2300 },
+        { cr: '7', xp: 2900 },
+        { cr: '8', xp: 3900 },
+        { cr: '9', xp: 5000 },
+        { cr: '10', xp: 5900 },
+        { cr: '11', xp: 7200 },
+        { cr: '12', xp: 8400 },
+        { cr: '13', xp: 10000 },
+        { cr: '14', xp: 11500 },
+        { cr: '15', xp: 13000 },
+        { cr: '16', xp: 15000 },
+        { cr: '17', xp: 18000 },
+        { cr: '18', xp: 20000 },
+        { cr: '19', xp: 22000 },
+        { cr: '20', xp: 25000 },
+        { cr: '21', xp: 33000 },
+        { cr: '22', xp: 41000 },
+        { cr: '23', xp: 50000 },
+        { cr: '24', xp: 62000 },
+        { cr: '25', xp: 75000 },
+        { cr: '26', xp: 90000 },
+        { cr: '27', xp: 105000 },
+        { cr: '28', xp: 120000 },
+        { cr: '29', xp: 135000 },
+        { cr: '30', xp: 155000 }
+    ];
+
+    function formatNumberDE(n) {
+        return (n || 0).toLocaleString('de-DE');
+    }
+
+    function getRecommendedCrForXp(xp) {
+        if (!xp || xp <= 0) return '-';
+        let match = CR_XP_TABLE[0];
+        for (let i = 0; i < CR_XP_TABLE.length; i++) {
+            if (CR_XP_TABLE[i].xp <= xp) {
+                match = CR_XP_TABLE[i];
+            } else {
+                break;
+            }
+        }
+        return `~ CR ${match.cr} (${formatNumberDE(match.xp)} XP)`;
+    }
+
+    function calculateXpBudget() {
+        const playersInput = document.getElementById('xpCalcPlayerCount');
+        const levelSelect = document.getElementById('xpCalcCharLevel');
+        const diffSelect = document.getElementById('xpCalcDifficulty');
+        if (!playersInput || !levelSelect || !diffSelect) return 0;
+
+        const players = Math.max(1, parseInt(playersInput.value, 10) || 1);
+        const level = Math.max(1, Math.min(20, parseInt(levelSelect.value, 10) || 1));
+        const diff = diffSelect.value || 'mittel';
+
+        const perChar = (XP_BUDGET_TABLE[level] && XP_BUDGET_TABLE[level][diff]) ? XP_BUDGET_TABLE[level][diff] : 0;
+        const total = perChar * players;
+
+        const perCharEl = document.getElementById('xpCalcPerChar');
+        const totalEl = document.getElementById('xpCalcTotal');
+        const crSuggestEl = document.getElementById('xpCalcCrSuggest');
+
+        if (perCharEl) perCharEl.textContent = `${formatNumberDE(perChar)} XP`;
+        if (totalEl) totalEl.textContent = `${formatNumberDE(total)} XP`;
+        if (crSuggestEl) crSuggestEl.textContent = getRecommendedCrForXp(total);
+
+        return total;
+    }
+
+    function openXpBudgetModal() {
+        calculateXpBudget();
+        const modal = document.getElementById('xpBudgetModal');
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeXpBudgetModal() {
+        const modal = document.getElementById('xpBudgetModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function applyXpBudgetFromModal() {
+        const total = calculateXpBudget();
+        state.xpBudget = total;
+        saveState();
+        updateXpHeaderDisplays();
+        closeXpBudgetModal();
+        showToast(`XP-Budget auf ${formatNumberDE(total)} XP festgelegt!`, 'success');
+    }
+
+    function resetXpBudget() {
+        state.xpBudget = 0;
+        saveState();
+        updateXpHeaderDisplays();
+        showToast('XP-Budget zurückgesetzt', 'info');
+    }
+
+    function getActiveMonstersTotalXp() {
+        if (!state.monsters || !Array.isArray(state.monsters)) return 0;
+        return state.monsters
+            .filter(m => m.category !== 'library')
+            .reduce((sum, m) => {
+                const parsed = parseInt(String(m.xp || 0).replace(/[^\d]/g, ''), 10) || 0;
+                return sum + parsed;
+            }, 0);
+    }
+
+    function updateXpHeaderDisplays() {
+        const budgetDisplay = document.getElementById('headerXpBudgetDisplay');
+        const activeDisplay = document.getElementById('headerActiveXpDisplay');
+        const activeContainer = document.getElementById('headerActiveXpContainer');
+        const budget = state.xpBudget || 0;
+        const activeTotal = getActiveMonstersTotalXp();
+
+        if (budgetDisplay) {
+            budgetDisplay.textContent = `${formatNumberDE(budget)} XP`;
+        }
+        if (activeDisplay) {
+            activeDisplay.textContent = `${formatNumberDE(activeTotal)} XP`;
+        }
+        if (activeContainer) {
+            if (budget > 0) {
+                if (activeTotal > budget) {
+                    activeContainer.classList.remove('border-forest-700/80', 'border-green-600/70');
+                    activeContainer.classList.add('border-red-500/80');
+                    if (activeDisplay) {
+                        activeDisplay.className = 'text-red-400 font-bold';
+                        activeDisplay.title = `Überschreitet das Budget um ${formatNumberDE(activeTotal - budget)} XP`;
+                    }
+                } else {
+                    activeContainer.classList.remove('border-forest-700/80', 'border-red-500/80');
+                    activeContainer.classList.add('border-green-600/70');
+                    if (activeDisplay) {
+                        activeDisplay.className = 'text-green-400 font-bold';
+                        activeDisplay.title = `Im Budget (${formatNumberDE(budget - activeTotal)} XP verbleibend)`;
+                    }
+                }
+            } else {
+                activeContainer.classList.remove('border-red-500/80', 'border-green-600/70');
+                activeContainer.classList.add('border-forest-700/80');
+                if (activeDisplay) {
+                    activeDisplay.className = 'text-gold-300 font-bold';
+                    activeDisplay.removeAttribute('title');
+                }
+            }
+        }
+    }
+
     let librarySortState = { field: null, dir: 'asc' };
 
     function sortLibraryMonsters(field) {
@@ -3406,8 +3703,11 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                             </div>
                             <p class="text-xs text-gray-400 truncate mt-0.5">${m.type || 'Kreatur'}</p>
                         </div>
-                        <div class="bg-[#1b2f27] text-gray-300 border border-gray-700 text-xs font-bold px-2.5 py-1 rounded-md flex-shrink-0">
-                            ${m.xp ? (m.xp.toString().includes('XP') ? m.xp : m.xp + ' XP') : '0 XP'}
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            ${m.cr ? `<div class="bg-[#15241e] text-gold-400 border border-gold-500/30 text-xs font-bold px-2 py-1 rounded-md">CR ${m.cr}</div>` : ''}
+                            <div class="bg-[#1b2f27] text-gray-300 border border-gray-700 text-xs font-bold px-2.5 py-1 rounded-md flex-shrink-0">
+                                ${m.xp ? (m.xp.toString().includes('XP') ? m.xp : m.xp + ' XP') : '0 XP'}
+                            </div>
                         </div>
                     </div>
 
@@ -3465,8 +3765,11 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                             </div>
                             <p class="text-xs text-gray-400 truncate mt-0.5">${m.type || 'Kreatur'}</p>
                         </div>
-                        <div class="bg-[#213a30] text-[#eacb67] border border-[#385e50] text-xs font-bold px-2.5 py-1 rounded-md flex-shrink-0">
-                            ${m.xp ? (m.xp.toString().includes('XP') ? m.xp : m.xp + ' XP') : '0 XP'}
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            ${m.cr ? `<div class="bg-[#163328] text-gold-300 border border-gold-500/40 text-xs font-bold px-2 py-1 rounded-md">CR ${m.cr}</div>` : ''}
+                            <div class="bg-[#213a30] text-[#eacb67] border border-[#385e50] text-xs font-bold px-2.5 py-1 rounded-md flex-shrink-0">
+                                ${m.xp ? (m.xp.toString().includes('XP') ? m.xp : m.xp + ' XP') : '0 XP'}
+                            </div>
                         </div>
                     </div>
 
@@ -3589,6 +3892,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 }
             };
         });
+        updateXpHeaderDisplays();
     }
 
     function dropMonsterContainer(e, category) {
@@ -3698,6 +4002,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         document.getElementById('monsterIdInput').value = m ? m.id : '';
         document.getElementById('monsterNameInput').value = m ? m.name : '';
         document.getElementById('monsterTypeInput').value = m ? m.type : '';
+        document.getElementById('monsterCrInput').value = m ? (m.cr || '') : '';
         document.getElementById('monsterXpInput').value = m ? (m.xp || '') : '';
         document.getElementById('monsterAcInput').value = m ? m.ac : 10;
         document.getElementById('monsterHpInput').value = m ? m.hp : 10;
@@ -3716,6 +4021,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         document.getElementById('monsterSkillsInput').value = m ? (m.skills || '') : '';
         document.getElementById('monsterEquipmentInput').value = m ? (m.equipment || '') : '';
         document.getElementById('monsterResistancesInput').value = m ? (m.resistances || '') : '';
+        document.getElementById('monsterImmunitiesInput').value = m ? (m.immunities || '') : '';
+        document.getElementById('monsterVulnerabilitiesInput').value = m ? (m.vulnerabilities || '') : '';
         document.getElementById('monsterSensesInput').value = m ? (m.senses || '') : '';
         document.getElementById('monsterLanguagesInput').value = m ? (m.languages || '') : '';
         document.getElementById('monsterProfBonusInput').value = m ? (m.profBonus || '+2') : '+2';
@@ -3808,6 +4115,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             id: id || 'm-' + Date.now(),
             name: document.getElementById('monsterNameInput').value,
             type: document.getElementById('monsterTypeInput').value || 'Kreatur',
+            cr: document.getElementById('monsterCrInput').value || '',
             xp: document.getElementById('monsterXpInput').value || '0',
             ac: parseInt(document.getElementById('monsterAcInput').value) || 10,
             hp: parseInt(document.getElementById('monsterHpInput').value) || 10,
@@ -3824,6 +4132,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             skills: document.getElementById('monsterSkillsInput').value,
             equipment: document.getElementById('monsterEquipmentInput').value,
             resistances: document.getElementById('monsterResistancesInput').value,
+            immunities: document.getElementById('monsterImmunitiesInput').value,
+            vulnerabilities: document.getElementById('monsterVulnerabilitiesInput').value,
             senses: document.getElementById('monsterSensesInput').value,
             languages: document.getElementById('monsterLanguagesInput').value,
             profBonus: document.getElementById('monsterProfBonusInput').value || '+2',
@@ -3929,7 +4239,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 if (!Array.isArray(state.recap)) state.recap = [];
                 state.recap.push(title);
                 saveState();
-                if (state.activeTab === 'auftakt') renderAuftaktTab();
+                renderAuftaktTab();
                 showToast(`"${title}" zum Rückblick hinzugefügt!`, 'success');
             };
 
@@ -4065,6 +4375,29 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     }
     function setActive(id) { state.activeId = id; saveState(); renderInitiativeTab(); }
 
+    function getHpBarColor(currentHp, maxHp) {
+        const cur = Math.max(0, parseInt(currentHp, 10) || 0);
+        const max = Math.max(1, parseInt(maxHp, 10) || 1);
+        const pct = (cur / max) * 100;
+        if (pct <= 30) return '#ef4444'; // rot ab/unter 30%
+        if (pct <= 50) return '#eab308'; // gelb ab/unter 50%
+        return '#22c55e'; // grün ab 100% bzw. über 50%
+    }
+
+    function updateCombatantHealthBar(id) {
+        const c = state.combatants.find(x => x.id === id);
+        if (!c) return;
+        const bar = document.getElementById(`hp-bar-${id}`);
+        if (!bar) return;
+        const maxHpVal = Math.max(1, parseInt(c.maxHp, 10) || 1);
+        const curHpVal = Math.max(0, parseInt(c.hp, 10) || 0);
+        const hpPct = Math.max(0, Math.min(100, Math.round((curHpVal / maxHpVal) * 100)));
+        bar.style.width = `${hpPct}%`;
+        bar.style.backgroundColor = getHpBarColor(curHpVal, maxHpVal);
+        const track = bar.parentElement;
+        if (track) track.title = `HP: ${curHpVal}/${maxHpVal} (${hpPct}%)`;
+    }
+
     function handleMaxHpInput(id, val) {
         const c = state.combatants.find(x => x.id === id);
         if (c && val !== '') {
@@ -4072,6 +4405,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             if (!isNaN(parsed) && parsed > 0) {
                 c.maxHp = parsed;
                 saveState();
+                updateCombatantHealthBar(id);
             }
         }
     }
@@ -4087,7 +4421,14 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         }
     }
 
-    function handleCurrentHpInput(id, val) { const c = state.combatants.find(x => x.id === id); if(c){ c.hp = Math.max(0, parseInt(val)||0); saveState(); } }
+    function handleCurrentHpInput(id, val) {
+        const c = state.combatants.find(x => x.id === id);
+        if (c) {
+            c.hp = Math.max(0, parseInt(val) || 0);
+            saveState();
+            updateCombatantHealthBar(id);
+        }
+    }
     function handleInitInput(id, val) { const c = state.combatants.find(x => x.id === id); if(c){ c.init = parseInt(val)||0; saveState(); } }
     function finalizeInitChange() { sortCombatants(); saveState(); renderInitiativeTab(); }
     function resetToFullHp(id) { const c = state.combatants.find(x => x.id === id); if(c){ c.hp = c.maxHp; saveState(); renderInitiativeTab(); } }
@@ -4250,6 +4591,11 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         state.combatants.forEach(c => {
             if(!c.conditions) c.conditions=[]; if(!c.history) c.history=[];
             const isActive = c.id === state.activeId;
+            const maxHpVal = Math.max(1, parseInt(c.maxHp, 10) || 1);
+            const curHpVal = Math.max(0, parseInt(c.hp, 10) || 0);
+            const hpPct = Math.max(0, Math.min(100, Math.round((curHpVal / maxHpVal) * 100)));
+            const hpBarColor = getHpBarColor(curHpVal, maxHpVal);
+
             const wrapper = document.createElement('div');
             wrapper.className = 'flex flex-col gap-2';
 
@@ -4282,12 +4628,15 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     </div>
                     <div class="combatant-main-row">
                         <div class="character-square-container" onclick="event.stopPropagation()">
-                            <div class="character-square ${!c.img?'empty':''}">${c.img?`<img src="${c.img}"/>`:'<span>👤</span>'}<div class="upload-hint">📷 Bild</div><input type="file" accept="image/*" onchange="handleImageUpload('${c.id}', this)" onclick="event.stopPropagation()"/></div>
+                            <div class="character-square ${!c.img?'empty':''}">${c.img?`<img src="${c.img}"/>`:'<span class="text-xl text-gray-500 font-bold">+</span>'}<div class="upload-hint">Foto</div><input type="file" accept="image/*" onchange="handleImageUpload('${c.id}', this)" onclick="event.stopPropagation()"/></div>
+                            <div class="character-health-bar-track w-full bg-[#0a1813] rounded-full h-2 overflow-hidden border border-[#1b3d32] my-0.5" title="HP: ${curHpVal}/${maxHpVal} (${hpPct}%)" style="width: var(--square-size); max-width: 100%;">
+                                <div id="hp-bar-${c.id}" class="h-full rounded-full transition-all duration-300" style="width: ${hpPct}%; background-color: ${hpBarColor};"></div>
+                            </div>
                             <input type="text" class="name-input" value="${c.name}" oninput="updateName('${c.id}', this.value)" onclick="event.stopPropagation()"/>
                         </div>
                         <div class="hp-section" onclick="event.stopPropagation()">
                             <div class="hp-stats">
-                                <span class="hp-display">❤️ <input type="number" class="hp-number-input" value="${c.hp}" oninput="handleCurrentHpInput('${c.id}', this.value)"/> / <input type="number" class="max-hp-input" value="${c.maxHp}" oninput="handleMaxHpInput('${c.id}', this.value)" onchange="commitMaxHp('${c.id}', this.value)" onkeydown="if(event.key==='Enter') this.blur()"/>${c.tempHp > 0 ? `<span class="text-purple-400 font-bold text-xs ml-1" title="Temporäre TP">(+${c.tempHp} Temp)</span>` : ''}</span>
+                                <span class="hp-display"><span class="text-xs font-bold text-green-400">TP:</span> <input type="number" class="hp-number-input" value="${c.hp}" oninput="handleCurrentHpInput('${c.id}', this.value)"/> / <input type="number" class="max-hp-input" value="${c.maxHp}" oninput="handleMaxHpInput('${c.id}', this.value)" onchange="commitMaxHp('${c.id}', this.value)" onkeydown="if(event.key==='Enter') this.blur()"/>${c.tempHp > 0 ? `<span class="text-purple-400 font-bold text-xs ml-1" title="Temporäre TP">(+${c.tempHp} Temp)</span>` : ''}</span>
                                 <button class="btn-full-hp" onclick="resetToFullHp('${c.id}')">Full</button>
                             </div>
                             <div class="hp-inputs">
@@ -4977,7 +5326,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     // 1. Service Worker Registration
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=25.0', { updateViaCache: 'none' }).then((reg) => {
+            navigator.serviceWorker.register('./sw.js?v=26.0', { updateViaCache: 'none' }).then((reg) => {
                 console.log('[PWA] Service Worker aktiv mit Scope:', reg.scope);
                 reg.update();
             }).catch((err) => {
@@ -4999,7 +5348,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     if ('caches' in window) {
         caches.keys().then((keys) => {
             keys.forEach((key) => {
-                if (key !== 'sylvanus-codex-v25.0') {
+                if (key !== 'sylvanus-codex-v26.0') {
                     console.log('[PWA] Lösche veralteten Cache:', key);
                     caches.delete(key);
                 }
