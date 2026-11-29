@@ -13,7 +13,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <meta name="theme-color" content="#0b1814">
 
-    <title>Sylvanus Spielleiter-Codex v31 (PWA)</title>
+    <title>Sylvanus Spielleiter-Codex v32 (PWA)</title>
 
     <!-- Google Fonts: Cinzel for Headings & Inter for Body -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2445,7 +2445,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
 
     function loadState() {
         try {
-            let saved = localStorage.getItem('sylvanus_codex_data_v31');
+            let saved = localStorage.getItem('sylvanus_codex_data_v32');
+            if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v31');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v30');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v29');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v28');
@@ -4436,19 +4437,37 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         const lvl = Math.max(1, Math.min(20, parseInt(level, 10) || 5));
         const row = XP_BUDGET_TABLE[lvl] || { niedrig: 500, mittel: 750, hoch: 1100 };
         const crForTotal = (tot) => {
-            const cr = getCrForXp(tot);
-            return cr ? `CR ${cr}` : 'CR -';
+            if (!tot || tot <= 0) return 'CR -';
+            let match = null;
+            for (let i = 0; i < CR_XP_TABLE.length; i++) {
+                if (CR_XP_TABLE[i].xp <= tot) {
+                    match = CR_XP_TABLE[i];
+                } else {
+                    break;
+                }
+            }
+            return match ? `CR ${match.cr}` : 'CR -';
         };
+        const valLeicht = row.niedrig * p;
+        const valMittel = row.mittel * p;
+        const valSchwer = row.hoch * p;
         return {
-            licht: row.niedrig * p,
-            mittel: row.mittel * p,
-            schwer: row.hoch * p,
+            leicht: valLeicht,
+            licht: valLeicht,
+            niedrig: valLeicht,
+            mittel: valMittel,
+            schwer: valSchwer,
+            hoch: valSchwer,
+            leichtPerChar: row.niedrig,
             lichtPerChar: row.niedrig,
+            niedrigPerChar: row.niedrig,
             mittelPerChar: row.mittel,
             schwerPerChar: row.hoch,
-            lichtCr: crForTotal(row.niedrig * p),
-            mittelCr: crForTotal(row.mittel * p),
-            schwerCr: crForTotal(row.hoch * p)
+            hochPerChar: row.hoch,
+            leichtCr: crForTotal(valLeicht),
+            lichtCr: crForTotal(valLeicht),
+            mittelCr: crForTotal(valMittel),
+            schwerCr: crForTotal(valSchwer)
         };
     }
 
@@ -4632,7 +4651,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     activeContainer.classList.add('border-2', 'border-red-500', 'bg-red-950', 'shadow-[0_0_18px_rgba(239,68,68,0.85)]');
                     if (activeDisplay) {
                         activeDisplay.classList.add('text-red-300', 'font-black');
-                        activeDisplay.innerHTML = `${formatNumberDE(activeTotal)} XP <span class="bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider ml-1">! ÜBERSCHRITTEN</span>`;
+                        activeDisplay.textContent = `${formatNumberDE(activeTotal)} XP`;
                         activeDisplay.title = `Budget überschritten! +${formatNumberDE(activeTotal - tiers.schwer)} XP über dem Schwer-Budget!`;
                     }
                 }
@@ -5349,24 +5368,14 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                             <option value="bypassed" ${node.status==='bypassed'?'selected':''}>Übersprungen</option>
                         </select>
                     </div>
-                    <p class="text-xs text-gray-300 leading-relaxed">${escapeHTML(node.description || '')}</p>
-                    ${node.clues ? `<p class="text-[11px] text-gold-300 mt-1.5 leading-snug"><strong>Hinweis:</strong> ${escapeHTML(node.clues)}</p>` : ''}
+                    <p class="text-xs text-gray-300 leading-relaxed whitespace-pre-line break-words" style="white-space: pre-line; word-break: break-word;">${escapeHTML(node.description || '')}</p>
+                    ${node.clues ? `<p class="text-[11px] text-gold-300 mt-1.5 leading-snug whitespace-pre-line break-words" style="white-space: pre-line; word-break: break-word;"><strong>Hinweis:</strong> ${escapeHTML(node.clues)}</p>` : ''}
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-forest-800/60">
-                    <!-- Farbwahl für diese einzelne Karte -->
-                    <div class="flex items-center gap-1" onclick="event.stopPropagation()" title="Farbe zuordnen">
-                        <button type="button" onclick="toggleNodeColor('${node.id}', null)" class="w-3.5 h-3.5 rounded-full border border-forest-700/60 text-[9px] text-gray-400 hover:text-white flex items-center justify-center ${!nodeColor ? 'ring-1 ring-gold-400' : 'opacity-40'}" title="Farbe entfernen">✕</button>
-                        <button type="button" onclick="toggleNodeColor('${node.id}', '#3b82f6')" class="w-3.5 h-3.5 rounded-full border border-blue-400/80 bg-blue-500 ${nodeColor==='#3b82f6' ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'}" title="Blau"></button>
-                        <button type="button" onclick="toggleNodeColor('${node.id}', '#22c55e')" class="w-3.5 h-3.5 rounded-full border border-green-400/80 bg-green-500 ${nodeColor==='#22c55e' ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'}" title="Grün"></button>
-                        <button type="button" onclick="toggleNodeColor('${node.id}', '#eab308')" class="w-3.5 h-3.5 rounded-full border border-yellow-400/80 bg-yellow-500 ${nodeColor==='#eab308' ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'}" title="Gelb"></button>
-                        <button type="button" onclick="toggleNodeColor('${node.id}', '#f97316')" class="w-3.5 h-3.5 rounded-full border border-orange-400/80 bg-orange-500 ${nodeColor==='#f97316' ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'}" title="Orange"></button>
-                        <button type="button" onclick="toggleNodeColor('${node.id}', '#ef4444')" class="w-3.5 h-3.5 rounded-full border border-red-400/80 bg-red-500 ${nodeColor==='#ef4444' ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'}" title="Rot"></button>
-                        <button type="button" onclick="toggleNodeColor('${node.id}', '#a855f7')" class="w-3.5 h-3.5 rounded-full border border-purple-400/80 bg-purple-500 ${nodeColor==='#a855f7' ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'}" title="Lila"></button>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button class="add-to-recap-btn text-[11px] px-2 py-0.5 bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 rounded border border-gold-500/30 font-semibold transition-colors flex items-center gap-1" title="Titel zum Rückblick hinzufügen">+ Rückblick</button>
-                        <button class="edit-node text-[11px] text-gold-400 hover:text-gold-300 transition-colors">Bearbeiten</button>
-                        <button class="delete-node text-[11px] text-red-400 hover:text-red-300 transition-colors">Löschen</button>
+                    <button class="add-to-recap-btn text-[11px] px-2.5 py-1 bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 rounded border border-gold-500/30 font-semibold transition-colors flex items-center gap-1" title="Titel zum Rückblick hinzufügen">+ Rückblick</button>
+                    <div class="flex items-center gap-2">
+                        <button class="edit-node text-xs text-gold-400 hover:text-gold-300 transition-colors">Bearbeiten</button>
+                        <button class="delete-node text-xs text-red-400 hover:text-red-300 transition-colors">Löschen</button>
                     </div>
                 </div>
             `;
@@ -6574,7 +6583,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     // 1. Service Worker Registration
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=31.0', { updateViaCache: 'none' }).then((reg) => {
+            navigator.serviceWorker.register('./sw.js?v=32.0', { updateViaCache: 'none' }).then((reg) => {
                 console.log('[PWA] Service Worker aktiv mit Scope:', reg.scope);
                 reg.update();
             }).catch((err) => {
