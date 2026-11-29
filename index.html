@@ -13,7 +13,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <meta name="theme-color" content="#0b1814">
 
-    <title>Sylvanus Spielleiter-Codex v28 (PWA)</title>
+    <title>Sylvanus Spielleiter-Codex v31 (PWA)</title>
 
     <!-- Google Fonts: Cinzel for Headings & Inter for Body -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -709,7 +709,7 @@
             </div>
             <div>
                 <h1 class="font-cinzel text-lg sm:text-xl font-bold tracking-wider text-gold-400">Sylvanus</h1>
-                <p class="text-[10px] text-gray-300 dark:text-forest-300 font-medium tracking-widest">Spielleiter-Codex <span class="text-gold-400 font-bold">v28</span></p>
+                <p class="text-[10px] text-gray-300 dark:text-forest-300 font-medium tracking-widest">Spielleiter-Codex <span class="text-gold-400 font-bold">v30</span></p>
             </div>
         </div>
 
@@ -777,7 +777,10 @@
         <div class="bg-forest-900/60 dark:bg-forest-900/80 bg-white border border-forest-700/40 rounded-xl p-5 shadow-md">
             <div class="flex items-center justify-between mb-4 border-b border-gold-500/20 pb-3">
                 <h2 class="font-cinzel text-lg font-bold text-gold-400">Rückblick</h2>
-                <button id="addRecapItemBtn" class="px-3 py-1.5 rounded-lg bg-gold-500/20 text-gold-400 text-xs">+ Stichpunkt</button>
+                <div class="flex items-center gap-2">
+                    <button id="clearAllRecapBtn" class="px-3 py-1.5 rounded-lg bg-red-950/70 hover:bg-red-900 border border-red-700/60 text-red-300 font-semibold text-xs transition-colors">Alle Löschen</button>
+                    <button id="addRecapItemBtn" class="px-3 py-1.5 rounded-lg bg-gold-500/20 text-gold-400 text-xs">+ Stichpunkt</button>
+                </div>
             </div>
             <div id="recapListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
@@ -915,6 +918,111 @@
                 </div>
             </div>
 
+
+            <!-- ZWEITER NAMENSGENERATOR: ORTSNAMEN-SCHMIEDE -->
+            <div class="bg-[#0b1b16] border border-[#1d3d34] rounded-2xl p-6 shadow-2xl space-y-6 mt-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gold-500/20 pb-4">
+                    <div>
+                        <h2 class="font-cinzel text-2xl font-bold text-[#eacb67] tracking-wider">SYLVANUS ORTSNAMEN-SCHMIEDE</h2>
+                        <p class="text-xs text-gray-300 mt-1">Kombiniere Merkmale, Natur und Siedlungsformen zu lebendigen Ortsnamen inklusive örtlicher Besonderheit.</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-400 tracking-wider mb-1">Siedlungstyp</label>
+                            <select id="ortsCategorySelect" onchange="onOrtsCategoryChange()" class="bg-[#081310] text-[#eacb67] border border-[#22483d] text-xs font-semibold rounded-lg px-4 py-2 focus:outline-none focus:border-gold-500">
+                                <option value="kaff">Kaff / Weiler</option>
+                                <option value="dorf" selected>Dorf</option>
+                                <option value="stadt">Stadt / Metropole</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Anzeige des vollen Ortsnamens & Haupt-Aktionen -->
+                <div class="bg-[#071310] border border-[#1f4236] rounded-xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-inner">
+                    <div>
+                        <div class="text-[10px] font-bold text-[#eacb67] tracking-widest mb-1">Generierter Ortsname</div>
+                        <div id="fullGeneratedOrtsnameDisplay" class="font-cinzel text-2xl font-bold text-white tracking-wide">...</div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="fullOrtsnamenReset()" class="px-4 py-2 bg-[#18362b] hover:bg-[#254d3e] border border-gold-500/30 text-[#eacb67] text-xs font-semibold rounded-lg flex items-center gap-2 transition-all shadow-sm" title="Alle 3 Spalten und Besonderheit neu auswürfeln">
+                            <svg class="w-4 h-4 text-[#eacb67]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>Alle drei neu auswürfeln</span>
+                        </button>
+                        <button onclick="transferOrtsnameToLocation()" class="px-4 py-2 bg-[#d4af37] hover:bg-[#eacb67] text-[#0b1814] text-xs font-bold rounded-lg flex items-center gap-2 transition-all shadow-md" title="Ort direkt in Orte & Welten anlegen">
+                            <i class="fa-solid fa-location-dot text-xs"></i>
+                            <span>Als Ort anlegen</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 Spalten für Bausteine A, B, C -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Spalte 1: Baustein A (Merkmal / Adjektiv) -->
+                    <div class="bg-[#071511] border border-[#1a382d] rounded-xl p-4 space-y-3">
+                        <div class="flex justify-between items-center border-b border-[#1a382d] pb-2">
+                            <h3 class="font-cinzel text-xs font-bold text-[#eacb67] tracking-wide uppercase">1. Merkmal / Adjektiv (A)</h3>
+                            <button onclick="generateNewOrtsA()" class="px-3 py-1 bg-[#18362b] hover:bg-[#254d3e] border border-gold-500/30 text-[#eacb67] text-xs font-semibold rounded-md flex items-center gap-1.5 transition-all" title="Neue Merkmale würfeln">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                <span>Neu</span>
+                            </button>
+                        </div>
+                        <div id="ortsAListContainer" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Spalte 2: Baustein B (Landschaft / Natur) -->
+                    <div class="bg-[#071511] border border-[#1a382d] rounded-xl p-4 space-y-3">
+                        <div class="flex justify-between items-center border-b border-[#1a382d] pb-2">
+                            <h3 class="font-cinzel text-xs font-bold text-[#eacb67] tracking-wide uppercase">2. Natur / Landschaft (B)</h3>
+                            <button onclick="generateNewOrtsB()" class="px-3 py-1 bg-[#18362b] hover:bg-[#254d3e] border border-gold-500/30 text-[#eacb67] text-xs font-semibold rounded-md flex items-center gap-1.5 transition-all" title="Neue Landschaftsbausteine würfeln">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                <span>Neu</span>
+                            </button>
+                        </div>
+                        <div id="ortsBListContainer" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Spalte 3: Baustein C (Siedlungsform nach Kategorie) -->
+                    <div class="bg-[#071511] border border-[#1a382d] rounded-xl p-4 space-y-3">
+                        <div class="flex justify-between items-center border-b border-[#1a382d] pb-2">
+                            <h3 id="ortsCColumnTitle" class="font-cinzel text-xs font-bold text-[#eacb67] tracking-wide uppercase">3. Siedlung (C: Dorf)</h3>
+                            <button onclick="generateNewOrtsC()" class="px-3 py-1 bg-[#18362b] hover:bg-[#254d3e] border border-gold-500/30 text-[#eacb67] text-xs font-semibold rounded-md flex items-center gap-1.5 transition-all" title="Neue Siedlungsendungen würfeln">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                <span>Neu</span>
+                            </button>
+                        </div>
+                        <div id="ortsCListContainer" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- Zeile darunter: Besonderheit des Ortes -->
+                <div class="bg-[#071511] border border-[#1a382d] rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-inner">
+                    <div class="flex items-start gap-3 flex-1 min-w-0">
+                        <span class="text-[#eacb67] text-base mt-0.5 select-none">✦</span>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[10px] font-bold text-[#eacb67] uppercase tracking-wider mb-1">Besonderheit des Ortes</div>
+                            <div id="currentBesonderheitDisplay" class="text-xs text-gray-200 leading-relaxed font-medium">...</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <button onclick="generateNewBesonderheit()" class="px-3.5 py-2 bg-[#18362b] hover:bg-[#254d3e] border border-gold-500/30 text-[#eacb67] text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all shadow-sm" title="Neue Besonderheit würfeln">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>Besonderheit neu</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </section>
 
@@ -944,28 +1052,53 @@
 
     <!-- TAB 5: MONSTER & KAMPF -->
     <section id="tab-monster" class="tab-content hidden space-y-6">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-forest-900/60 p-4 rounded-xl border border-forest-700/40">
-            <div>
-                <h2 class="font-cinzel text-xl font-bold text-gold-400">Monster & Kampf (Aktiv & Bibliothek)</h2>
-                <p class="text-xs text-gray-400">Ordne Kreaturen per Drag & Drop an. Ziehe sie auf andere Karten oder in Bereiche zum Sortieren.</p>
-            </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-forest-900/60 p-3 sm:p-4 rounded-xl border border-forest-700/40">
+            <!-- 3 XP-Budget Richtwerte (Leicht, Mittel, Schwer) & Rechner-Button -->
             <div class="flex flex-wrap items-center gap-2">
-                <!-- XP Budget Anzeige & Rechner-Button -->
-                <div class="flex items-center bg-forest-950 border border-forest-700/80 rounded-lg p-0.5 gap-1 text-xs shadow-inner">
-                    <button type="button" id="openXpCalcBtn" onclick="openXpBudgetModal()" class="px-2.5 py-1 rounded bg-[#183a2f] hover:bg-[#255243] text-[#eacb67] font-semibold flex items-center gap-1 transition-all" title="XP-Budget Rechner öffnen">
-                        <span>Budget:</span>
-                        <span id="headerXpBudgetDisplay" class="font-bold text-gray-100">0 XP</span>
-                    </button>
-                    <button type="button" id="resetXpBudgetBtn" onclick="resetXpBudget()" class="px-1.5 py-1 text-gray-400 hover:text-red-400 rounded hover:bg-forest-900 transition-colors font-bold text-xs" title="XP-Budget zurücksetzen">✕</button>
+                <!-- Wenn Budget aktiv: Alle 3 Werte außerhalb anzeigen -->
+                <div id="headerBudgetValuesGroup" class="flex flex-wrap items-center gap-2">
+                    <div id="headerBudgetLeicht" onclick="openXpBudgetModal()" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-900/60 border border-emerald-600/60 text-xs flex items-center gap-1.5 shadow-sm transition-all" title="Budget-Richtwert für leichte Begegnungen">
+                        <span class="text-emerald-400 font-bold">Leicht:</span>
+                        <span id="headerValLeicht" class="font-extrabold text-emerald-200">0 XP</span>
+                        <span id="headerCrLeicht" class="text-[10px] text-emerald-400/80 font-mono font-medium">(CR -)</span>
+                    </div>
+
+                    <div id="headerBudgetMittel" onclick="openXpBudgetModal()" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#1c2e22] hover:bg-[#254231] border border-gold-500/60 text-xs flex items-center gap-1.5 shadow-sm transition-all" title="Budget-Richtwert für mittlere Begegnungen">
+                        <span class="text-gold-300 font-bold">Mittel:</span>
+                        <span id="headerValMittel" class="font-extrabold text-gold-200">0 XP</span>
+                        <span id="headerCrMittel" class="text-[10px] text-gold-400/80 font-mono font-medium">(CR -)</span>
+                    </div>
+
+                    <div id="headerBudgetSchwer" onclick="openXpBudgetModal()" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#241113] hover:bg-[#34161a] border border-rose-900/70 text-xs flex items-center gap-1.5 shadow-sm transition-all" title="Budget-Richtwert für schwere Begegnungen">
+                        <span class="text-rose-300/90 font-bold">Schwer:</span>
+                        <span id="headerValSchwer" class="font-extrabold text-rose-200">0 XP</span>
+                        <span id="headerCrSchwer" class="text-[10px] text-rose-400/70 font-mono font-medium">(CR -)</span>
+                    </div>
+
+                    <div class="flex items-center gap-1">
+                        <button type="button" id="openXpCalcBtn" onclick="openXpBudgetModal()" class="px-2.5 py-1.5 rounded-lg bg-forest-950 hover:bg-forest-800 border border-forest-700 text-gold-400 text-xs font-semibold transition-all shadow-sm flex items-center gap-1" title="Budget-Rechner öffnen / anpassen">
+                            <span>✦</span>
+                            <span>Rechner</span>
+                        </button>
+                        <button type="button" id="resetXpBudgetBtn" onclick="resetXpBudget()" class="px-2 py-1.5 rounded-lg bg-forest-950 hover:bg-forest-800 border border-forest-700 text-gray-400 hover:text-red-400 text-xs font-bold transition-colors" title="Budget zurücksetzen">✕</button>
+                    </div>
                 </div>
 
-                <!-- Aktiv XP-Total Anzeige -->
-                <div id="headerActiveXpContainer" class="px-3 py-1.5 rounded-lg bg-forest-950 border border-forest-700/80 text-xs flex items-center gap-1.5 font-semibold text-gray-200 shadow-inner">
+                <!-- Wenn noch kein Budget berechnet wurde: Button zum Berechnen -->
+                <button type="button" id="headerNoBudgetBtn" onclick="openXpBudgetModal()" class="hidden px-3.5 py-1.5 rounded-lg bg-[#183a2f] hover:bg-[#255243] border border-gold-500/40 text-[#eacb67] font-semibold text-xs transition-all shadow-sm flex items-center gap-1.5">
+                    <span>✦</span>
+                    <span>+ Budget berechnen</span>
+                </button>
+            </div>
+
+            <!-- Rechts: Aktiv XP-Total Anzeige und + Monster hinzufügen -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div id="headerActiveXpContainer" class="px-3.5 py-1.5 rounded-lg bg-forest-950 border border-forest-700/80 text-xs flex items-center gap-1.5 font-semibold text-gray-200 shadow-inner transition-all">
                     <span class="text-gray-400">Aktiv:</span>
-                    <span id="headerActiveXpDisplay" class="text-gold-300 font-bold">0 XP</span>
+                    <span id="headerActiveXpDisplay" class="text-gold-300 font-bold text-sm">0 XP</span>
                 </div>
 
-                <button id="openNewMonsterModalBtn" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-forest-950 font-semibold text-xs transition-colors shadow-md">+ Monster hinzufügen</button>
+                <button id="openNewMonsterModalBtn" class="px-3.5 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-forest-950 font-semibold text-xs transition-colors shadow-md">+ Monster hinzufügen</button>
             </div>
         </div>
 
@@ -996,9 +1129,28 @@
     <!-- TAB 6: KNOTEN-ABENTEUER-ABLAUFPLAN -->
     <section id="tab-knoten" class="tab-content hidden space-y-6">
         <div class="bg-forest-900/60 border border-forest-700/40 rounded-xl p-5 space-y-4">
-            <div class="flex justify-between items-center border-b border-gold-500/20 pb-3">
-                <h2 class="font-cinzel text-xl font-bold text-gold-400">Ablaufplan (Drag & Drop)</h2>
-                <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gold-500/20 pb-3">
+                <div>
+                    <h2 class="font-cinzel text-xl font-bold text-gold-400">Ablaufplan (Drag & Drop)</h2>
+                    <p class="text-xs text-gray-400">Wähle Szenen per Checkbox aus oder ordne sie per Farbrahmen Gruppen zu.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="selectAllNodesBtn" class="px-2.5 py-1.5 rounded-lg bg-forest-950 hover:bg-forest-900 border border-forest-700 hover:border-gold-500/50 text-gray-300 hover:text-gold-400 text-xs font-medium transition-colors flex items-center gap-1.5">
+                        <span id="selectAllNodesIcon">✓</span>
+                        <span id="selectAllNodesText">Alle auswählen</span>
+                    </button>
+                    <button id="completeSelectedNodesBtn" class="px-2.5 py-1.5 rounded-lg bg-green-950/70 hover:bg-green-900 border border-green-700/60 text-green-300 font-semibold text-xs transition-colors">Ausgewählte abschließen</button>
+                    <button id="deleteSelectedNodesBtn" class="px-2.5 py-1.5 rounded-lg bg-red-950/70 hover:bg-red-900 border border-red-700/60 text-red-300 font-semibold text-xs transition-colors">Ausgewählte löschen</button>
+                    <div class="flex items-center gap-1.5 bg-forest-950/90 px-2.5 py-1 rounded-lg border border-forest-800" title="Farbe für ausgewählte Szenen zuweisen">
+                        <span class="text-[10px] text-gray-400 font-semibold mr-1">Farbe:</span>
+                        <button type="button" onclick="setSelectedNodesColor(null)" class="w-4 h-4 rounded-full border border-forest-600 bg-transparent text-[10px] text-gray-400 flex items-center justify-center hover:text-white" title="Farbe entfernen">✕</button>
+                        <button type="button" onclick="setSelectedNodesColor('#3b82f6')" class="w-4 h-4 rounded-full border border-blue-400/80 bg-blue-500 hover:scale-110 transition-transform" title="Blau zuweisen"></button>
+                        <button type="button" onclick="setSelectedNodesColor('#22c55e')" class="w-4 h-4 rounded-full border border-green-400/80 bg-green-500 hover:scale-110 transition-transform" title="Grün zuweisen"></button>
+                        <button type="button" onclick="setSelectedNodesColor('#eab308')" class="w-4 h-4 rounded-full border border-yellow-400/80 bg-yellow-500 hover:scale-110 transition-transform" title="Gelb zuweisen"></button>
+                        <button type="button" onclick="setSelectedNodesColor('#f97316')" class="w-4 h-4 rounded-full border border-orange-400/80 bg-orange-500 hover:scale-110 transition-transform" title="Orange zuweisen"></button>
+                        <button type="button" onclick="setSelectedNodesColor('#ef4444')" class="w-4 h-4 rounded-full border border-red-400/80 bg-red-500 hover:scale-110 transition-transform" title="Rot zuweisen"></button>
+                        <button type="button" onclick="setSelectedNodesColor('#a855f7')" class="w-4 h-4 rounded-full border border-purple-400/80 bg-purple-500 hover:scale-110 transition-transform" title="Lila zuweisen"></button>
+                    </div>
                     <button id="clearAllNodesBtn" class="px-3 py-1.5 rounded-lg bg-red-950/70 hover:bg-red-900 border border-red-700/60 text-red-300 font-semibold text-xs transition-colors">Alle Löschen</button>
                     <button id="addNodeBtn" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-forest-950 font-semibold text-xs transition-colors">+ Szene hinzufügen</button>
                 </div>
@@ -1236,6 +1388,19 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 <label class="block text-xs text-gray-300 mb-1">Hinweise / Geheimnisse</label>
                 <input id="nodeCluesInput" type="text" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2.5 text-gray-100">
             </div>
+            <div>
+                <label class="block text-xs text-gray-300 mb-1">Farbe / Gruppe</label>
+                <div id="nodeColorPickerRow" class="flex items-center gap-2 pt-1">
+                    <button type="button" data-color="" class="node-modal-color-btn w-6 h-6 rounded-full border border-forest-600 bg-forest-950 text-xs text-gray-400 flex items-center justify-center hover:text-white" title="Keine Farbe">✕</button>
+                    <button type="button" data-color="#3b82f6" class="node-modal-color-btn w-6 h-6 rounded-full border border-blue-400 bg-blue-500" title="Blau"></button>
+                    <button type="button" data-color="#22c55e" class="node-modal-color-btn w-6 h-6 rounded-full border border-green-400 bg-green-500" title="Grün"></button>
+                    <button type="button" data-color="#eab308" class="node-modal-color-btn w-6 h-6 rounded-full border border-yellow-400 bg-yellow-500" title="Gelb"></button>
+                    <button type="button" data-color="#f97316" class="node-modal-color-btn w-6 h-6 rounded-full border border-orange-400 bg-orange-500" title="Orange"></button>
+                    <button type="button" data-color="#ef4444" class="node-modal-color-btn w-6 h-6 rounded-full border border-red-400 bg-red-500" title="Rot"></button>
+                    <button type="button" data-color="#a855f7" class="node-modal-color-btn w-6 h-6 rounded-full border border-purple-400 bg-purple-500" title="Lila"></button>
+                </div>
+                <input type="hidden" id="nodeColorInput">
+            </div>
             <div class="flex justify-end space-x-2 pt-2">
                 <button type="button" class="closeNodeModalBtn px-4 py-2 bg-forest-800 text-gray-300 text-xs rounded-lg">Abbrechen</button>
                 <button type="submit" class="px-4 py-2 bg-gold-500 text-forest-950 font-bold text-xs rounded-lg">Speichern</button>
@@ -1312,7 +1477,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     </div>
 </div>
 
-<!-- MODAL: XP-BUDGET RECHNER (LEICHT, MITTEL, SCHWER) -->
+<!-- MODAL: XP-BUDGET RECHNER (LICHT, MITTEL, SCHWER) -->
 <div id="xpBudgetModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-forest-900 border border-gold-500/40 rounded-xl max-w-2xl w-full p-6 space-y-5 shadow-2xl">
         <div class="flex justify-between items-center border-b border-gold-500/20 pb-3">
@@ -1356,10 +1521,10 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 </div>
             </div>
 
-            <!-- Alle 3 Schwierigkeitsgrade gleichzeitig anzeigen -->
+            <!-- Alle 3 Schwierigkeitsgrade nebeneinander anzeigen -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                 <!-- Leicht (Niedrig) -->
-                <div class="bg-forest-950/90 border border-emerald-700/50 hover:border-emerald-500/70 rounded-xl p-3.5 flex flex-col justify-between transition-colors shadow-md">
+                <div class="bg-forest-950/90 border border-emerald-700/50 rounded-xl p-3.5 flex flex-col justify-between shadow-md">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between border-b border-emerald-900/50 pb-2">
                             <span class="font-cinzel font-bold text-emerald-400 text-sm">Leicht</span>
@@ -1377,9 +1542,6 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                             <span>Richtwert:</span>
                             <div id="xpCalcCr_niedrig" class="text-emerald-400/90 font-medium truncate mt-0.5">~ CR 5 (1.800 XP)</div>
                         </div>
-                    </div>
-                    <div class="pt-3 mt-3 border-t border-forest-800/60">
-                        <button type="button" onclick="applyXpBudgetTier('niedrig')" class="w-full py-1.5 px-3 rounded-lg bg-emerald-900/40 hover:bg-emerald-800/60 border border-emerald-600/50 text-emerald-200 font-bold text-xs transition-colors">Leicht wählen</button>
                     </div>
                 </div>
 
@@ -1403,13 +1565,10 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                             <div id="xpCalcCr_mittel" class="text-[#eacb67] font-semibold truncate mt-0.5">~ CR 7 (2.900 XP)</div>
                         </div>
                     </div>
-                    <div class="pt-3 mt-3 border-t border-forest-800/60">
-                        <button type="button" onclick="applyXpBudgetTier('mittel')" class="w-full py-1.5 px-3 rounded-lg bg-gold-500 hover:bg-gold-400 text-forest-950 font-black text-xs transition-colors shadow-md">Mittel wählen</button>
-                    </div>
                 </div>
 
                 <!-- Schwer (Hoch) -->
-                <div class="bg-forest-950/90 border border-red-800/50 hover:border-red-600/70 rounded-xl p-3.5 flex flex-col justify-between transition-colors shadow-md">
+                <div class="bg-forest-950/90 border border-red-800/50 rounded-xl p-3.5 flex flex-col justify-between shadow-md">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between border-b border-red-900/50 pb-2">
                             <span class="font-cinzel font-bold text-red-400 text-sm">Schwer</span>
@@ -1428,16 +1587,16 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                             <div id="xpCalcCr_hoch" class="text-red-400/90 font-medium truncate mt-0.5">~ CR 8 (3.900 XP)</div>
                         </div>
                     </div>
-                    <div class="pt-3 mt-3 border-t border-forest-800/60">
-                        <button type="button" onclick="applyXpBudgetTier('hoch')" class="w-full py-1.5 px-3 rounded-lg bg-red-900/40 hover:bg-red-800/60 border border-red-700/50 text-red-200 font-bold text-xs transition-colors">Schwer wählen</button>
-                    </div>
                 </div>
             </div>
         </div>
 
         <div class="flex justify-between items-center pt-2 border-t border-forest-800">
-            <button type="button" onclick="resetXpBudget(); closeXpBudgetModal();" class="px-3.5 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-gray-300 text-xs font-semibold transition-colors">Budget zurücksetzen</button>
-            <button type="button" onclick="closeXpBudgetModal()" class="px-4 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-gray-300 text-xs transition-colors font-medium">Schließen</button>
+            <button type="button" onclick="resetXpBudget(); closeXpBudgetModal();" class="px-3.5 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-gray-300 text-xs font-semibold transition-colors">Zurücksetzen</button>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="closeXpBudgetModal()" class="px-4 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-gray-300 text-xs transition-colors font-medium">Abbrechen</button>
+                <button type="button" onclick="applyXpBudgetFromModal()" class="px-4 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-forest-950 font-bold text-xs transition-colors shadow-md">+ Budget hinzufügen</button>
+            </div>
         </div>
     </div>
 </div>
@@ -1967,7 +2126,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         locations: DEFAULT_LOCATIONS,
         sessionHook: '',
         xpBudget: 0,
-        xpBudgetCalc: { players: 4, level: 5 },
+        xpBudgetCalc: { players: 4, level: 5, active: true },
         checklist: [{ id: '1', text: 'Spionage-Hinweis auflösen', done: true }],
         recap: ['Die Helden entkamen knapp.'],
         combatants: [{ id: '1', name: 'Held Paladin', init: 20, hp: 50, maxHp: 50, tempHp: 0, img: '', conditions: [], history: ['Start'], initColor: null }],
@@ -2286,7 +2445,10 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
 
     function loadState() {
         try {
-            let saved = localStorage.getItem('sylvanus_codex_data_v28');
+            let saved = localStorage.getItem('sylvanus_codex_data_v31');
+            if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v30');
+            if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v29');
+            if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v28');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v27');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v26');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v25');
@@ -2335,10 +2497,11 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     state.locations = state.locations.map(normalizeLocation).filter(Boolean);
                 }
                 if (!state.xpBudgetCalc || typeof state.xpBudgetCalc !== 'object') {
-                    state.xpBudgetCalc = { players: 4, level: 5 };
+                    state.xpBudgetCalc = { players: 4, level: 5, active: true };
                 } else {
                     state.xpBudgetCalc.players = Math.max(1, parseInt(state.xpBudgetCalc.players, 10) || 4);
                     state.xpBudgetCalc.level = Math.max(1, Math.min(20, parseInt(state.xpBudgetCalc.level, 10) || 5));
+                    state.xpBudgetCalc.active = (state.xpBudgetCalc.active !== false);
                 }
             }
         } catch (e) { console.error("Fehler beim Laden:", e); }
@@ -2360,6 +2523,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     function saveStateLocally() {
         try {
             const serialized = JSON.stringify(state);
+            try { localStorage.setItem('sylvanus_codex_data_v30', serialized); } catch (e) {}
+            try { localStorage.setItem('sylvanus_codex_data_v29', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v28', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v27', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v26', serialized); } catch (e) {}
@@ -2711,6 +2876,23 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             checkContainer.appendChild(row);
         });
 
+        const clearAllRecapBtn = document.getElementById('clearAllRecapBtn');
+        if (clearAllRecapBtn && !clearAllRecapBtn.dataset.bound) {
+            clearAllRecapBtn.dataset.bound = '1';
+            clearAllRecapBtn.onclick = () => {
+                if (!state.recap || state.recap.length === 0) {
+                    showToast('Keine Rückblicke vorhanden.', 'info');
+                    return;
+                }
+                if (confirm('Möchtest du wirklich alle Rückblicke löschen? Diese Aktion kann nicht rückgängig gemacht werden.')) {
+                    state.recap = [];
+                    saveState();
+                    renderAuftaktTab();
+                    showToast('Alle Rückblicke gelöscht.', 'info');
+                }
+            };
+        }
+
         const recapContainer = document.getElementById('recapListContainer');
         recapContainer.innerHTML = '';
         state.recap.forEach((pt, index) => {
@@ -2915,6 +3097,469 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         const fullName = `${currentFirstName} ${currentLastName}`;
         navigator.clipboard.writeText(fullName);
         showToast(`"${fullName}" in Zwischenablage kopiert!`, "success");
+    }
+
+
+    // =========================================================================
+    // SYLVANUS ORTSNAMEN-SCHMIEDE (DATENBANK & LOGIK)
+    // =========================================================================
+    const ORTSNAMEN_DB = {
+        "bausteinA": [
+                "Alt",
+                "Neu",
+                "Hoch",
+                "Tief",
+                "Nebel",
+                "Eisen",
+                "Gold",
+                "Silber",
+                "Kupfer",
+                "Stahl",
+                "Dornen",
+                "Schwarz",
+                "Weiß",
+                "Rot",
+                "Grün",
+                "Grau",
+                "Frost",
+                "Glut",
+                "Sturm",
+                "Wind",
+                "Still",
+                "Wild",
+                "Moos",
+                "Salz",
+                "Stein",
+                "Kronen",
+                "Schatten",
+                "Licht",
+                "Finster",
+                "Morgen",
+                "Abend",
+                "Nacht",
+                "Donner",
+                "Blitz",
+                "Rauch",
+                "Asche",
+                "Blut",
+                "Traum",
+                "Geister",
+                "Sternen",
+                "Mond",
+                "Sonnen",
+                "Harz",
+                "Pech",
+                "Kalk",
+                "Lehm",
+                "Torf",
+                "Kohle",
+                "Bernstein",
+                "Kristall",
+                "Raben",
+                "Wolfs",
+                "Bären",
+                "Falken",
+                "Hirsch",
+                "Schwan",
+                "Drachen",
+                "Lang",
+                "Kurz",
+                "Fern"
+        ],
+        "bausteinB": [
+                "bach",
+                "furt",
+                "berg",
+                "tal",
+                "wald",
+                "feld",
+                "klippe",
+                "hafen",
+                "quell",
+                "stein",
+                "moor",
+                "au",
+                "ried",
+                "kamm",
+                "pass",
+                "bucht",
+                "insel",
+                "höhle",
+                "mine",
+                "wiese",
+                "heide",
+                "schlucht",
+                "hang",
+                "gipfel",
+                "küste",
+                "strand",
+                "sand",
+                "sumpf",
+                "bruch",
+                "forst",
+                "hain",
+                "graben",
+                "kessel",
+                "steg",
+                "brücke",
+                "strom",
+                "see",
+                "teich",
+                "fluss",
+                "kluft"
+        ],
+        "cKaff": [
+                "weiler",
+                "hof",
+                "loch",
+                "eck",
+                "rode",
+                "katen",
+                "nest",
+                "winkel",
+                "zipfel",
+                "pfütze",
+                "mulde",
+                "brink",
+                "kehr",
+                "rath",
+                "schlag",
+                "knick",
+                "zinken",
+                "gehöft",
+                "stall",
+                "baracke",
+                "winkelhof",
+                "busch",
+                "dorn",
+                "krug",
+                "hütte"
+        ],
+        "cDorf": [
+                "dorf",
+                "hausen",
+                "heim",
+                "brück",
+                "anger",
+                "mark",
+                "au",
+                "felden",
+                "stetten",
+                "kirch",
+                "bach",
+                "tal",
+                "wald",
+                "furt",
+                "wehr",
+                "kreuz",
+                "linde",
+                "garten",
+                "born",
+                "aue",
+                "dörfchen",
+                "flecken",
+                "grund",
+                "weide",
+                "mühl"
+        ],
+        "cStadt": [
+                "stadt",
+                "burg",
+                "wacht",
+                "feste",
+                "tor",
+                "krone",
+                "wall",
+                "turm",
+                "pforte",
+                "zoll",
+                "markt",
+                "hafen",
+                "zirkel",
+                "ring",
+                "bastion",
+                "zinnen",
+                "bogen",
+                "palast",
+                "sitz",
+                "hofstatt",
+                "brücke",
+                "zentrum",
+                "warte",
+                "klause",
+                "residenz"
+        ],
+        "besonderheiten": [
+                "Eine halb eingestürzte Steinbrücke über den Hauptweg",
+                "Ein uralter, hohler Baum mitten auf dem Dorfplatz",
+                "Ständiger leichter Nieselregen, selbst wenn der Himmel aufklart",
+                "Alle Dächer sind mit dunklem Schiefer gedeckt",
+                "Ein riesiger, verrosteter Anker liegt als Denkmal im Zentrum",
+                "Misstrauische Einwohner, die Fremde aus den Fenstern mustern",
+                "Ein lebendiger Marktplatz mit lauten Händlern und Gauklertricks",
+                "Eine Glocke auf dem Turm, die zu unregelmäßigen Zeiten läutet",
+                "Überall brennen abends Öllampen mit bläulichem Licht",
+                "Ein übler Geruch nach Fisch, Teer oder Gerberei liegt in der Luft",
+                "Mehrere verlassene oder halb verfallene Häuser am Ortsrand",
+                "Ein klarer Gebirgsbach fließt direkt durch die Hauptstraße",
+                "Ein strenger Vogt oder Bürgermeister mit einer eigenen Leibgarde",
+                "Auffällig viele Krähen oder Raben sitzen auf den Dächern",
+                "Ein Tempel oder Schrein, der deutlich prunkvoller ist als der Rest des Ortes",
+                "Die Stadtmauer wirkt zu groß für die wenigen verbliebenen Bewohner",
+                "Eine Taverne, die gleichzeitig Schmiede, Poststelle oder Badehaus ist",
+                "Frische Spuren schwerer Karren oder Truppenbewegungen auf den Straßen",
+                "Ein seltsames Summen oder Brummen, das aus dem Boden zu kommen scheint",
+                "Viele Katzen streunen durch die Gassen und meiden bestimmte Türen",
+                "Ein öffentlicher Pranger oder Galgen, der noch frisch benutzt aussieht",
+                "Die Bewohner sprechen einen auffällig dicken, schwer verständlichen Dialekt",
+                "Überall hängen getrocknete Kräuter, Pilze oder Felle zum Trocknen",
+                "Ein trockener Brunnen im Ortszentrum, um den sich Gerüchte ranken",
+                "Ein Gasthaus, das gerade erst eröffnet hat – oder kurz vor der Pleite steht",
+                "Dichter Nebel kriecht jede Nacht aus dem nahen Wald oder Moor",
+                "Viele Verletzte, Kranke oder Flüchtlinge suchen hier Zuflucht",
+                "Ein strenges Ausgangsverbot nach Einbruch der Dunkelheit",
+                "Bunte Wimpel und Fahnen künden von einem kürzlichen Fest oder Turnier",
+                "Ein Schmied, der ungewöhnlich gute Klingen oder merkwürdige Metallarbeiten fertigt",
+                "Überall liegen gespaltene Baumstämme und Holzstapel für den Winter",
+                "Ein alter Steinwall oder Graben zieht sich um das gesamte Dorf",
+                "Die Wachen verlangen einen überhöhten „Wegezoll“ von Reisenden",
+                "Ein verwilderter Friedhof direkt neben dem Ortskern",
+                "Viele Kinder spielen auf den Straßen ein Spiel, das nach einem alten Mythos klingt",
+                "Ein großer Windmühlenflügel steht still oder dreht sich trotz Windstille",
+                "Seltsame Symbole oder Kreidezeichen tauchen an Hauswänden auf",
+                "Eine belebte Herberge mit Stallungen für Dutzende Reittiere",
+                "Der Ort lebt fast ausschließlich von einem einzigen Gut (z. B. Salz, Erz, Wolle, Wein)",
+                "Ein streunender, auffällig zutraulicher Hund folgt Fremden durch den Ort",
+                "Mehrere Gebäude haben unterirdische Keller oder geheime Zugänge",
+                "Ein altes Steinkreuz oder Monolith steht direkt am Ortseingang",
+                "Die Häuser stehen auf Pfählen oder erhöhten Steinfundamenten",
+                "Ein öffentliches Badehaus mit warmem Quellwasser",
+                "Überall riecht es nach frischem Brot, Gebäck oder Braten",
+                "Ein einzelner, schweigsamer Wächter beobachtet den Weg aus dem Turm",
+                "Viele Bewohner tragen Amulette oder Talismane gegen „böse Blicke“",
+                "Eine Baustelle, an der seit Jahren nur sehr langsam gearbeitet wird",
+                "Ein kleiner Hafen oder Steg mit mehreren vertäuten Booten",
+                "Die Straßen sind gepflastert – aber aus unterschiedlichsten Steinen zusammengeflickt",
+                "Ein fahrender Händler hat sein Lager mitten auf dem Platz aufgeschlagen",
+                "Ein seltsames Licht flackert nachts in einem sonst leerstehenden Haus",
+                "Mehrere Familien scheinen in offener Fehde miteinander zu liegen",
+                "Ein alter Brunnen mit eiskaltem, glasklarem Wasser",
+                "Überall sind Warnhinweise vor Wildtieren, Banditen oder sumpfigem Boden angebracht",
+                "Ein kleiner Schrein am Wegesrand ist mit Münzen, Bändern und Opfern überhäuft",
+                "Die Bewohner sind ungewöhnlich gastfreundlich und laden sofort zum Essen ein",
+                "Ein Turm oder Wehrgang ist teilweise eingestürzt und mit Ranken überwuchert",
+                "Ein starker, kalter Fallwind pfeift regelmäßig durch die Gassen",
+                "Viele Werkstätten stehen leer, weil die Handwerker abgewandert sind",
+                "Ein alter Grenzstein markiert hier den Übergang in ein anderes Gebiet",
+                "Überall sieht man Spuren eines jüngsten Unwetters, Feuers oder Überfalls",
+                "Ein lokaler Aberglaube verbietet es, nachts zu pfeifen oder Namen laut zu rufen",
+                "Eine große Scheune oder Halle dient als Versammlungsort für das ganze Dorf",
+                "Ein auffällig gepflegter Garten oder Obsthain mitten im rauen Umland",
+                "Viele Bewohner haben rußgeschwärzte Hände oder Gesichter",
+                "Ein schmaler Pfad führt hinauf zu einer Ruine über dem Ort",
+                "Eine kleine Kapelle wird von einem einzigen, etwas zerstreuten Priester betreut",
+                "Überall stehen hölzerne Zäune und Palisaden statt Steinmauern",
+                "Ein seltsamer, süßlicher Duft liegt über bestimmten Teilen des Ortes",
+                "Die Torwächter wirken gelangweilt und lassen fast jeden ohne Fragen durch",
+                "Ein alter Wegweiser am Ortsrand zeigt in Richtungen, die es gar nicht mehr gibt",
+                "Viele Häuser sind mit Schnitzereien aus Tiermotiven verziert",
+                "Ein kleiner Markt mit wenigen, aber sehr speziellen Waren (z. B. Heilkräuter, Karten, Felle)",
+                "Ein tiefer Graben oder Bach trennt den oberen Teil des Ortes vom unteren",
+                "Die Bewohner wirken erschöpft, als hätten sie schon länger nicht richtig geschlafen",
+                "Ein einzelner großer Wachturm überragt alle anderen Gebäude bei Weitem",
+                "Überall liegen Spuren von Bergbau, Holzfällerei oder Steinbruch-Arbeit",
+                "Ein altes Denkmal eines vergessenen Helden oder Herrschers ist stark verwittert",
+                "Viele Türen und Fensterläden sind mit Eisenbeschlägen verstärkt",
+                "Ein lebhafter Bach treibt ein kleines Wasserrad an einer Mühle an",
+                "Die Bewohner sind misstrauisch gegenüber Magie oder allem, was „anders“ wirkt",
+                "Ein verlassenes Lager oder Zelt am Rand des Ortes wirft Fragen auf",
+                "Mehrere Gassen enden in Sackgassen oder schmalen Treppen",
+                "Ein alter Steg führt hinaus in ein Moor, Sumpfgebiet oder Schilf",
+                "Viele Vögel singen hier ungewöhnlich laut – oder es ist verdächtig still",
+                "Ein kleiner Laden verkauft Tränke, Salben und seltsame Kuriositäten",
+                "Die Häuser drängen sich dicht aneinander, als suchten sie Schutz voreinander",
+                "Ein weithin sichtbarer Leuchtturm, Signalfeuer oder Leuchtpfahl",
+                "Viele Bewohner tragen dieselbe Farbe oder ein einfaches Erkennungszeichen",
+                "Ein alter Keller oder Gewölbe ist heute als Weinkeller, Lager oder Unterschlupf genutzt",
+                "Ein schmaler Steg oder Furt ist bei Hochwasser kaum noch passierbar",
+                "Ein wandernder Barde, Prediger oder Ausrufer sorgt gerade für Aufsehen",
+                "Viele alte Bäume wurden gezielt so geschnitten, dass sie Sichtachsen öffnen oder sperren",
+                "Ein auffälliger Felsen, Findling oder Krater liegt direkt am Ortsrand",
+                "Die Bewohner handeln mit Wissen, Gerüchten oder Wegbeschreibungen",
+                "Ein kleines, gut bewachtes Lagerhaus gehört einer fremden Handelskompanie",
+                "Überall hängen Netze, Körbe oder Seile zum Trocknen und Reparieren",
+                "Ein alter Speicher oder Kornboden ist bis unter das Dach gefüllt",
+                "Ein einzelnes, sehr altes Haus sieht aus, als stamme es aus einer ganz anderen Epoche"
+        ]
+};
+
+    let displayedOrtsA = [];
+    let displayedOrtsB = [];
+    let displayedOrtsC = [];
+    let currentOrtsA = "Alt";
+    let currentOrtsB = "wald";
+    let currentOrtsC = "hausen";
+    let currentBesonderheit = "";
+
+    function onOrtsCategoryChange() {
+        const cat = document.getElementById('ortsCategorySelect').value;
+        const colTitle = document.getElementById('ortsCColumnTitle');
+        if (colTitle) {
+            const labels = { kaff: 'Kaff / Weiler', dorf: 'Dorf', stadt: 'Stadt / Metropole' };
+            colTitle.textContent = '3. Siedlung (C: ' + (labels[cat] || 'Dorf') + ')';
+        }
+        generateNewOrtsC(true);
+    }
+
+    function generateNewOrtsA(forceNew = true) {
+        displayedOrtsA = getRandomItems(ORTSNAMEN_DB.bausteinA, 5);
+        if (forceNew || !displayedOrtsA.includes(currentOrtsA)) {
+            currentOrtsA = displayedOrtsA[0];
+        }
+        renderOrtsnamenLists();
+    }
+
+    function generateNewOrtsB(forceNew = true) {
+        displayedOrtsB = getRandomItems(ORTSNAMEN_DB.bausteinB, 5);
+        if (forceNew || !displayedOrtsB.includes(currentOrtsB)) {
+            currentOrtsB = displayedOrtsB[0];
+        }
+        renderOrtsnamenLists();
+    }
+
+    function generateNewOrtsC(forceNew = true) {
+        const cat = document.getElementById('ortsCategorySelect') ? document.getElementById('ortsCategorySelect').value : 'dorf';
+        let pool = ORTSNAMEN_DB.cDorf;
+        if (cat === 'kaff') pool = ORTSNAMEN_DB.cKaff;
+        else if (cat === 'stadt') pool = ORTSNAMEN_DB.cStadt;
+
+        displayedOrtsC = getRandomItems(pool, 5);
+        if (forceNew || !displayedOrtsC.includes(currentOrtsC)) {
+            currentOrtsC = displayedOrtsC[0];
+        }
+        renderOrtsnamenLists();
+    }
+
+    function generateNewBesonderheit() {
+        currentBesonderheit = getRandomItems(ORTSNAMEN_DB.besonderheiten, 1)[0] || '';
+        const besEl = document.getElementById('currentBesonderheitDisplay');
+        if (besEl) besEl.textContent = currentBesonderheit;
+    }
+
+    function fullOrtsnamenReset() {
+        generateNewOrtsA(true);
+        generateNewOrtsB(true);
+        generateNewOrtsC(true);
+        generateNewBesonderheit();
+    }
+
+    function selectOrtsA(val) {
+        currentOrtsA = val;
+        renderOrtsnamenLists();
+    }
+
+    function selectOrtsB(val) {
+        currentOrtsB = val;
+        renderOrtsnamenLists();
+    }
+
+    function selectOrtsC(val) {
+        currentOrtsC = val;
+        renderOrtsnamenLists();
+    }
+
+    function getFormattedOrtsname() {
+        if (!currentOrtsA || !currentOrtsB || !currentOrtsC) return '...';
+        // Baustein A ist großgeschrieben (z.B. "Alt", "Nebel")
+        // Baustein B und C sind kleingeschrieben (z.B. "wald", "hausen")
+        // Ergibt flüssige deutsche Ortsnamen: Altwaldhausen, Nebelbergstadt, etc.
+        const a = currentOrtsA.trim();
+        const b = currentOrtsB.trim().toLowerCase();
+        const c = currentOrtsC.trim().toLowerCase();
+        return a + b + c;
+    }
+
+    function renderOrtsnamenLists() {
+        const aContainer = document.getElementById('ortsAListContainer');
+        const bContainer = document.getElementById('ortsBListContainer');
+        const cContainer = document.getElementById('ortsCListContainer');
+        const fullDisplay = document.getElementById('fullGeneratedOrtsnameDisplay');
+
+        if (fullDisplay) {
+            fullDisplay.textContent = getFormattedOrtsname();
+        }
+
+        if (aContainer) {
+            aContainer.innerHTML = displayedOrtsA.map(a => {
+                const isSelected = a === currentOrtsA;
+                return `
+                    <div class="name-selection-item ${isSelected ? 'selected' : ''}" onclick="selectOrtsA('${a}')">
+                        <div class="flex items-center">
+                            <span class="name-radio-dot"></span>
+                            <span class="text-xs font-semibold ${isSelected ? 'text-[#eacb67]' : 'text-gray-200'}">${a}</span>
+                        </div>
+                        <button onclick="event.stopPropagation(); copySingleText('${a}')" title="Baustein kopieren" class="text-gray-500 hover:text-[#eacb67] p-1 transition-colors flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        if (bContainer) {
+            bContainer.innerHTML = displayedOrtsB.map(b => {
+                const isSelected = b === currentOrtsB;
+                return `
+                    <div class="name-selection-item ${isSelected ? 'selected' : ''}" onclick="selectOrtsB('${b}')">
+                        <div class="flex items-center">
+                            <span class="name-radio-dot"></span>
+                            <span class="text-xs font-semibold ${isSelected ? 'text-[#eacb67]' : 'text-gray-200'}">${b}</span>
+                        </div>
+                        <button onclick="event.stopPropagation(); copySingleText('${b}')" title="Baustein kopieren" class="text-gray-500 hover:text-[#eacb67] p-1 transition-colors flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        if (cContainer) {
+            cContainer.innerHTML = displayedOrtsC.map(c => {
+                const isSelected = c === currentOrtsC;
+                return `
+                    <div class="name-selection-item ${isSelected ? 'selected' : ''}" onclick="selectOrtsC('${c}')">
+                        <div class="flex items-center">
+                            <span class="name-radio-dot"></span>
+                            <span class="text-xs font-semibold ${isSelected ? 'text-[#eacb67]' : 'text-gray-200'}">${c}</span>
+                        </div>
+                        <button onclick="event.stopPropagation(); copySingleText('${c}')" title="Baustein kopieren" class="text-gray-500 hover:text-[#eacb67] p-1 transition-colors flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+    }
+
+    function transferOrtsnameToLocation() {
+        const ortsName = getFormattedOrtsname();
+        if (!ortsName || ortsName === '...') {
+            showToast('Kein gültiger Ortsname generiert.', 'warning');
+            return;
+        }
+        // Öffne Ort-Erstellen Modal in Orte & Welten
+        openOrteAddModal('ort', null);
+        const nameInput = document.getElementById('locationNameInput');
+        const descInput = document.getElementById('locationDescInput');
+        if (nameInput) nameInput.value = ortsName;
+        if (descInput && currentBesonderheit) descInput.value = 'Besonderheit: ' + currentBesonderheit;
+        showToast(`Ortsname "${ortsName}" übertragen!`, 'success');
     }
 
     function transferNameToNPC() {
@@ -3537,9 +4182,28 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             <div class="space-y-1 text-xs mt-3">
                 ${m.skills ? `<p><strong class="text-[#eacb67]">Fähigkeiten:</strong> <span class="text-gray-200">${m.skills}</span></p>` : ''}
                 ${m.equipment ? `<p><strong class="text-[#eacb67]">Ausrüstung:</strong> <span class="text-gray-200">${m.equipment}</span></p>` : ''}
-                ${m.resistances ? `<p><strong class="text-[#eacb67]">Resistenzen:</strong> <span class="text-gray-200">${m.resistances}</span></p>` : ''}
-                ${m.immunities ? `<p><strong class="text-[#eacb67]">Immunitäten:</strong> <span class="text-gray-200">${m.immunities}</span></p>` : ''}
-                ${m.vulnerabilities ? `<p><strong class="text-[#eacb67]">Anfälligkeiten:</strong> <span class="text-gray-200">${m.vulnerabilities}</span></p>` : ''}
+                ${(m.resistances || m.immunities || m.vulnerabilities) ? `
+                    <div class="my-2.5 p-2.5 rounded-lg bg-[#07130f] border border-[#1b3d32] space-y-1.5 shadow-inner">
+                        ${m.resistances ? `
+                            <div class="flex flex-wrap items-baseline gap-1.5 text-xs">
+                                <span class="px-1.5 py-0.5 rounded bg-sky-950/90 border border-sky-500/50 text-sky-300 font-bold text-[10px] uppercase tracking-wider flex-shrink-0">Resistenzen</span>
+                                <span class="text-sky-100 font-semibold leading-relaxed">${m.resistances}</span>
+                            </div>
+                        ` : ''}
+                        ${m.immunities ? `
+                            <div class="flex flex-wrap items-baseline gap-1.5 text-xs">
+                                <span class="px-1.5 py-0.5 rounded bg-purple-950/90 border border-purple-500/50 text-purple-300 font-bold text-[10px] uppercase tracking-wider flex-shrink-0">Immunitäten</span>
+                                <span class="text-purple-100 font-bold leading-relaxed">${m.immunities}</span>
+                            </div>
+                        ` : ''}
+                        ${m.vulnerabilities ? `
+                            <div class="flex flex-wrap items-baseline gap-1.5 text-xs">
+                                <span class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-500/60 text-amber-300 font-bold text-[10px] uppercase tracking-wider flex-shrink-0">Anfälligkeiten</span>
+                                <span class="text-amber-100 font-bold leading-relaxed">${m.vulnerabilities}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                ` : ''}
                 ${m.senses ? `<p><strong class="text-[#eacb67]">Sinne:</strong> <span class="text-gray-200">${m.senses}</span></p>` : ''}
                 ${m.languages ? `<p><strong class="text-[#eacb67]">Sprachen:</strong> <span class="text-gray-200">${m.languages}</span></p>` : ''}
                 <p><strong class="text-[#eacb67]">HG / CR:</strong> <span class="text-gold-300 font-bold">${(m.cr !== undefined && m.cr !== null && String(m.cr).trim() !== '') ? cleanCrInput(m.cr) : (m.xp ? getCrForXp(m.xp) : '—')}</span></p>
@@ -3767,13 +4431,36 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         return `~ CR ${match.cr} (${formatNumberDE(match.xp)} XP)`;
     }
 
+    function getBudgetTiers(players, level) {
+        const p = Math.max(1, parseInt(players, 10) || 4);
+        const lvl = Math.max(1, Math.min(20, parseInt(level, 10) || 5));
+        const row = XP_BUDGET_TABLE[lvl] || { niedrig: 500, mittel: 750, hoch: 1100 };
+        const crForTotal = (tot) => {
+            const cr = getCrForXp(tot);
+            return cr ? `CR ${cr}` : 'CR -';
+        };
+        return {
+            licht: row.niedrig * p,
+            mittel: row.mittel * p,
+            schwer: row.hoch * p,
+            lichtPerChar: row.niedrig,
+            mittelPerChar: row.mittel,
+            schwerPerChar: row.hoch,
+            lichtCr: crForTotal(row.niedrig * p),
+            mittelCr: crForTotal(row.mittel * p),
+            schwerCr: crForTotal(row.hoch * p)
+        };
+    }
+
     function onXpCalcInputChange() {
         const playersInput = document.getElementById('xpCalcPlayerCount');
         const levelSelect = document.getElementById('xpCalcCharLevel');
         if (playersInput && levelSelect) {
             const p = Math.max(1, parseInt(playersInput.value, 10) || 1);
             const lvl = Math.max(1, Math.min(20, parseInt(levelSelect.value, 10) || 1));
-            state.xpBudgetCalc = { players: p, level: lvl };
+            if (!state.xpBudgetCalc) state.xpBudgetCalc = { players: 4, level: 5, active: false };
+            state.xpBudgetCalc.players = p;
+            state.xpBudgetCalc.level = lvl;
             saveStateLocally();
         }
         calculateXpBudget();
@@ -3785,21 +4472,31 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         const players = (playersInput && playersInput.value) ? Math.max(1, parseInt(playersInput.value, 10) || 1) : (state.xpBudgetCalc?.players || 4);
         const level = (levelSelect && levelSelect.value) ? Math.max(1, Math.min(20, parseInt(levelSelect.value, 10) || 1)) : (state.xpBudgetCalc?.level || 5);
 
-        const row = XP_BUDGET_TABLE[level] || { niedrig: 500, mittel: 750, hoch: 1100 };
-        const tiers = [
-            { id: 'niedrig', perChar: row.niedrig, total: row.niedrig * players },
-            { id: 'mittel', perChar: row.mittel, total: row.mittel * players },
-            { id: 'hoch', perChar: row.hoch, total: row.hoch * players }
-        ];
+        const tiers = getBudgetTiers(players, level);
 
-        tiers.forEach(t => {
-            const perCharEl = document.getElementById(`xpCalcPerChar_${t.id}`);
-            const totalEl = document.getElementById(`xpCalcTotal_${t.id}`);
-            const crEl = document.getElementById(`xpCalcCr_${t.id}`);
-            if (perCharEl) perCharEl.textContent = `${formatNumberDE(t.perChar)} XP`;
-            if (totalEl) totalEl.textContent = `${formatNumberDE(t.total)} XP`;
-            if (crEl) crEl.textContent = getRecommendedCrForXp(t.total);
-        });
+        const perCharLow = document.getElementById('xpCalcPerChar_niedrig');
+        const totalLow = document.getElementById('xpCalcTotal_niedrig');
+        const crLow = document.getElementById('xpCalcCr_niedrig');
+
+        const perCharMed = document.getElementById('xpCalcPerChar_mittel');
+        const totalMed = document.getElementById('xpCalcTotal_mittel');
+        const crMed = document.getElementById('xpCalcCr_mittel');
+
+        const perCharHigh = document.getElementById('xpCalcPerChar_hoch');
+        const totalHigh = document.getElementById('xpCalcTotal_hoch');
+        const crHigh = document.getElementById('xpCalcCr_hoch');
+
+        if (perCharLow) perCharLow.textContent = `${formatNumberDE(tiers.leichtPerChar)} XP`;
+        if (totalLow) totalLow.textContent = `${formatNumberDE(tiers.leicht)} XP`;
+        if (crLow) crLow.textContent = getRecommendedCrForXp(tiers.leicht);
+
+        if (perCharMed) perCharMed.textContent = `${formatNumberDE(tiers.mittelPerChar)} XP`;
+        if (totalMed) totalMed.textContent = `${formatNumberDE(tiers.mittel)} XP`;
+        if (crMed) crMed.textContent = getRecommendedCrForXp(tiers.mittel);
+
+        if (perCharHigh) perCharHigh.textContent = `${formatNumberDE(tiers.schwerPerChar)} XP`;
+        if (totalHigh) totalHigh.textContent = `${formatNumberDE(tiers.schwer)} XP`;
+        if (crHigh) crHigh.textContent = getRecommendedCrForXp(tiers.schwer);
 
         return tiers;
     }
@@ -3821,28 +4518,26 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         if (modal) modal.classList.add('hidden');
     }
 
-    function applyXpBudgetTier(tierKey) {
+    function applyXpBudgetFromModal() {
         const playersInput = document.getElementById('xpCalcPlayerCount');
         const levelSelect = document.getElementById('xpCalcCharLevel');
         const players = (playersInput && playersInput.value) ? Math.max(1, parseInt(playersInput.value, 10) || 1) : (state.xpBudgetCalc?.players || 4);
         const level = (levelSelect && levelSelect.value) ? Math.max(1, Math.min(20, parseInt(levelSelect.value, 10) || 1)) : (state.xpBudgetCalc?.level || 5);
 
-        state.xpBudgetCalc = { players, level };
-        const row = XP_BUDGET_TABLE[level] || { niedrig: 500, mittel: 750, hoch: 1100 };
-        const val = row[tierKey] ? (row[tierKey] * players) : 0;
-        const tierLabel = tierKey === 'niedrig' ? 'Leicht' : (tierKey === 'hoch' ? 'Schwer' : 'Mittel');
-
-        state.xpBudget = val;
+        state.xpBudgetCalc = { players, level, active: true };
         saveState();
         updateXpHeaderDisplays();
         closeXpBudgetModal();
-        showToast(`XP-Budget auf ${formatNumberDE(val)} XP (${tierLabel}) festgelegt!`, 'success');
+        const tiers = getBudgetTiers(players, level);
+        showToast(`XP-Budget hinzugefügt! (Leicht: ${formatNumberDE(tiers.leicht)} XP, Mittel: ${formatNumberDE(tiers.mittel)} XP, Schwer: ${formatNumberDE(tiers.schwer)} XP)`, 'success');
     }
 
     function resetXpBudget() {
-        state.xpBudget = 0;
+        if (!state.xpBudgetCalc) state.xpBudgetCalc = { players: 4, level: 5 };
+        state.xpBudgetCalc.active = false;
         saveState();
         updateXpHeaderDisplays();
+        closeXpBudgetModal();
         showToast('XP-Budget zurückgesetzt', 'info');
     }
 
@@ -3857,42 +4552,108 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     }
 
     function updateXpHeaderDisplays() {
-        const budgetDisplay = document.getElementById('headerXpBudgetDisplay');
+        const budgetGroup = document.getElementById('headerBudgetValuesGroup');
+        const noBudgetBtn = document.getElementById('headerNoBudgetBtn');
+
+        const valLeichtEl = document.getElementById('headerValLeicht');
+        const crLeichtEl = document.getElementById('headerCrLeicht');
+        const valMittelEl = document.getElementById('headerValMittel');
+        const crMittelEl = document.getElementById('headerCrMittel');
+        const valSchwerEl = document.getElementById('headerValSchwer');
+        const crSchwerEl = document.getElementById('headerCrSchwer');
+
         const activeDisplay = document.getElementById('headerActiveXpDisplay');
         const activeContainer = document.getElementById('headerActiveXpContainer');
-        const budget = state.xpBudget || 0;
         const activeTotal = getActiveMonstersTotalXp();
 
-        if (budgetDisplay) {
-            budgetDisplay.textContent = `${formatNumberDE(budget)} XP`;
-        }
         if (activeDisplay) {
             activeDisplay.textContent = `${formatNumberDE(activeTotal)} XP`;
         }
-        if (activeContainer) {
-            if (budget > 0) {
-                if (activeTotal > budget) {
-                    activeContainer.classList.remove('border-forest-700/80', 'border-green-600/70');
-                    activeContainer.classList.add('border-red-500/80');
+
+        const isBudgetActive = Boolean(state.xpBudgetCalc && state.xpBudgetCalc.active);
+
+        if (isBudgetActive) {
+            if (budgetGroup) budgetGroup.classList.remove('hidden');
+            if (noBudgetBtn) noBudgetBtn.classList.add('hidden');
+
+            const tiers = getBudgetTiers(state.xpBudgetCalc.players, state.xpBudgetCalc.level);
+
+            if (valLeichtEl) valLeichtEl.textContent = `${formatNumberDE(tiers.leicht)} XP`;
+            if (crLeichtEl) crLeichtEl.textContent = `(${tiers.leichtCr})`;
+
+            if (valMittelEl) valMittelEl.textContent = `${formatNumberDE(tiers.mittel)} XP`;
+            if (crMittelEl) crMittelEl.textContent = `(${tiers.mittelCr})`;
+
+            if (valSchwerEl) valSchwerEl.textContent = `${formatNumberDE(tiers.schwer)} XP`;
+            if (crSchwerEl) crSchwerEl.textContent = `(${tiers.schwerCr})`;
+
+            if (activeContainer) {
+                activeContainer.classList.remove(
+                    'border-forest-700/80', 'bg-forest-950',
+                    'border-emerald-600/70', 'bg-emerald-950/40',
+                    'border-gold-500/80', 'bg-[#1c2e22]/60',
+                    'border-amber-500/80', 'bg-amber-950/40',
+                    'border-2', 'border-red-500', 'bg-red-950/90', 'shadow-[0_0_14px_rgba(239,68,68,0.7)]'
+                );
+
+                if (activeDisplay) {
+                    activeDisplay.classList.remove('text-gold-300', 'text-emerald-300', 'text-amber-300', 'text-red-400');
+                }
+
+                if (activeTotal === 0) {
+                    activeContainer.classList.add('border-forest-700/80', 'bg-forest-950');
                     if (activeDisplay) {
-                        activeDisplay.className = 'text-red-400 font-bold';
-                        activeDisplay.title = `Überschreitet das Budget um ${formatNumberDE(activeTotal - budget)} XP`;
+                        activeDisplay.classList.add('text-gold-300');
+                        activeDisplay.title = 'Keine aktiven Monster hinterlegt';
+                    }
+                } else if (activeTotal <= tiers.leicht) {
+                    // Im Bereich Leicht (niedrig)
+                    activeContainer.classList.add('border-emerald-600/70', 'bg-emerald-950/40');
+                    if (activeDisplay) {
+                        activeDisplay.classList.add('text-emerald-300');
+                        activeDisplay.title = `Im Bereich "Leicht" (${formatNumberDE(activeTotal)} von ${formatNumberDE(tiers.leicht)} XP)`;
+                    }
+                } else if (activeTotal <= tiers.mittel) {
+                    // Im Bereich Mittel
+                    activeContainer.classList.add('border-gold-500/80', 'bg-[#1c2e22]/60');
+                    if (activeDisplay) {
+                        activeDisplay.classList.add('text-gold-300');
+                        activeDisplay.title = `Im Bereich "Mittel" (${formatNumberDE(activeTotal)} von ${formatNumberDE(tiers.mittel)} XP)`;
+                    }
+                } else if (activeTotal <= tiers.schwer) {
+                    // Im Bereich Schwer
+                    activeContainer.classList.add('border-amber-500/80', 'bg-amber-950/40');
+                    if (activeDisplay) {
+                        activeDisplay.classList.add('text-amber-300');
+                        activeDisplay.title = `Im Bereich "Schwer" (${formatNumberDE(activeTotal)} von ${formatNumberDE(tiers.schwer)} XP)`;
                     }
                 } else {
-                    activeContainer.classList.remove('border-forest-700/80', 'border-red-500/80');
-                    activeContainer.classList.add('border-green-600/70');
+                    // Budget überschritten (> Schwer): Grell leuchtender Alarm-Rahmen mit Glow + Warn-Badge, deutlich getrennt vom dezenten Weinrot des "Schwer"-Wertes!
+                    activeContainer.classList.add('border-2', 'border-red-500', 'bg-red-950', 'shadow-[0_0_18px_rgba(239,68,68,0.85)]');
                     if (activeDisplay) {
-                        activeDisplay.className = 'text-green-400 font-bold';
-                        activeDisplay.title = `Im Budget (${formatNumberDE(budget - activeTotal)} XP verbleibend)`;
+                        activeDisplay.classList.add('text-red-300', 'font-black');
+                        activeDisplay.innerHTML = `${formatNumberDE(activeTotal)} XP <span class="bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider ml-1">! ÜBERSCHRITTEN</span>`;
+                        activeDisplay.title = `Budget überschritten! +${formatNumberDE(activeTotal - tiers.schwer)} XP über dem Schwer-Budget!`;
                     }
                 }
-            } else {
-                activeContainer.classList.remove('border-red-500/80', 'border-green-600/70');
-                activeContainer.classList.add('border-forest-700/80');
-                if (activeDisplay) {
-                    activeDisplay.className = 'text-gold-300 font-bold';
-                    activeDisplay.removeAttribute('title');
-                }
+            }
+        } else {
+            // Budget inaktiv: Gruppe ausblenden, "+ Budget berechnen" Button anzeigen
+            if (budgetGroup) budgetGroup.classList.add('hidden');
+            if (noBudgetBtn) noBudgetBtn.classList.remove('hidden');
+
+            if (activeContainer) {
+                activeContainer.classList.remove(
+                    'border-emerald-600/70', 'bg-emerald-950/40',
+                    'border-gold-500/80', 'bg-[#1c2e22]/60',
+                    'border-amber-500/80', 'bg-amber-950/40',
+                    'border-2', 'border-red-500', 'bg-red-950/90', 'shadow-[0_0_14px_rgba(239,68,68,0.7)]'
+                );
+                activeContainer.classList.add('border-forest-700/80', 'bg-forest-950');
+            }
+            if (activeDisplay) {
+                activeDisplay.className = 'text-gold-300 font-bold text-sm';
+                activeDisplay.title = 'Kein aktives Budget festgelegt';
             }
         }
     }
@@ -3962,6 +4723,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                                 <span class="text-[10px] text-gray-400 bg-forest-950/70 border border-forest-800 px-2 py-0.5 rounded font-sans">${isExpanded ? '▲ Einklappen' : '▼ Details'}</span>
                             </div>
                             <p class="text-xs text-gray-400 truncate mt-0.5">${m.type || 'Kreatur'}</p>
+
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
                             ${((m.cr !== undefined && m.cr !== null && String(m.cr).trim() !== '') || (m.xp && getCrForXp(m.xp))) ? `<div class="bg-[#15241e] text-gold-400 border border-gold-500/30 text-xs font-bold px-2 py-1 rounded-md">CR ${cleanCrInput(m.cr) || getCrForXp(m.xp)}</div>` : ''}
@@ -4024,6 +4786,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                                 <span class="text-[10px] text-[#eacb67] bg-[#1a382d] border border-gold-500/30 px-2 py-0.5 rounded font-sans">${isExpanded ? '▲ Einklappen' : '▼ Details'}</span>
                             </div>
                             <p class="text-xs text-gray-400 truncate mt-0.5">${m.type || 'Kreatur'}</p>
+
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
                             ${((m.cr !== undefined && m.cr !== null && String(m.cr).trim() !== '') || (m.xp && getCrForXp(m.xp))) ? `<div class="bg-[#163328] text-gold-300 border border-gold-500/40 text-xs font-bold px-2 py-1 rounded-md">CR ${cleanCrInput(m.cr) || getCrForXp(m.xp)}</div>` : ''}
@@ -4428,38 +5191,193 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         saveState(); document.getElementById('monsterModal').classList.add('hidden'); renderMonstersTab(); showToast('Monster gespeichert!', 'success');
     };
 
+    // =========================================================================
+    // ABLAUFPLAN / SZENEN MIT BULK-ACTIONS UND FARBZUORDNUNG
+    // =========================================================================
+    let selectedNodeIds = new Set();
+    let currentSelectedNodeModalColor = null;
+
+    function toggleNodeSelection(nodeId, isChecked) {
+        if (isChecked) {
+            selectedNodeIds.add(nodeId);
+        } else {
+            selectedNodeIds.delete(nodeId);
+        }
+        updateNodeSelectionUI();
+    }
+
+    function updateNodeSelectionUI() {
+        const total = state.nodes ? state.nodes.length : 0;
+        const selectedCount = selectedNodeIds.size;
+        const selectAllText = document.getElementById('selectAllNodesText');
+        const selectAllIcon = document.getElementById('selectAllNodesIcon');
+        if (selectAllText && selectAllIcon) {
+            if (total > 0 && selectedCount === total) {
+                selectAllText.textContent = 'Auswahl aufheben';
+                selectAllIcon.textContent = '✕';
+            } else {
+                selectAllText.textContent = selectedCount > 0 ? `${selectedCount} ausgewählt` : 'Alle auswählen';
+                selectAllIcon.textContent = '✓';
+            }
+        }
+    }
+
+    function toggleSelectAllNodes() {
+        if (!state.nodes || state.nodes.length === 0) return;
+        if (selectedNodeIds.size === state.nodes.length) {
+            selectedNodeIds.clear();
+        } else {
+            selectedNodeIds = new Set(state.nodes.map(n => n.id));
+        }
+        renderNodesTab();
+    }
+
+    function completeSelectedNodes() {
+        if (selectedNodeIds.size === 0) {
+            showToast('Keine Szenen ausgewählt.', 'info');
+            return;
+        }
+        let count = 0;
+        state.nodes.forEach(n => {
+            if (selectedNodeIds.has(n.id)) {
+                n.status = 'completed';
+                count++;
+            }
+        });
+        saveState();
+        renderNodesTab();
+        showToast(`${count} Szene(n) als abgeschlossen markiert.`, 'success');
+    }
+
+    function deleteSelectedNodes() {
+        if (selectedNodeIds.size === 0) {
+            showToast('Keine Szenen ausgewählt.', 'info');
+            return;
+        }
+        const count = selectedNodeIds.size;
+        if (confirm(`Möchtest du die ${count} ausgewählte(n) Szene(n) wirklich löschen?`)) {
+            selectedNodeIds.forEach(id => trackDeletion('nodes', id));
+            state.nodes = state.nodes.filter(n => !selectedNodeIds.has(n.id));
+            selectedNodeIds.clear();
+            saveState();
+            renderNodesTab();
+            showToast(`${count} Szene(n) gelöscht.`, 'info');
+        }
+    }
+
+    function setSelectedNodesColor(color) {
+        if (selectedNodeIds.size === 0) {
+            showToast('Bitte wähle zuerst Szenen per Checkbox aus, um eine Farbe zuzuweisen.', 'info');
+            return;
+        }
+        let count = 0;
+        state.nodes.forEach(n => {
+            if (selectedNodeIds.has(n.id)) {
+                n.color = color || null;
+                n.outlines = color ? [color] : [];
+                count++;
+            }
+        });
+        saveState();
+        renderNodesTab();
+        showToast(`${count} Szene(n) Farbe zugewiesen.`, 'success');
+    }
+
+    function toggleNodeColor(id, color) {
+        const node = state.nodes.find(n => n.id === id);
+        if (!node) return;
+        if (node.color === color || !color) {
+            node.color = null;
+            node.outlines = [];
+        } else {
+            node.color = color;
+            node.outlines = [color];
+        }
+        saveState();
+        renderNodesTab();
+    }
+
     function renderNodesTab() {
         const container = document.getElementById('nodesGraphContainer');
+        if (!container) return;
         container.innerHTML = '';
+
+        // Bereinige ungültige Auswahlen
+        if (state.nodes) {
+            const validIds = new Set(state.nodes.map(n => n.id));
+            selectedNodeIds.forEach(id => {
+                if (!validIds.has(id)) selectedNodeIds.delete(id);
+            });
+        }
+
+        updateNodeSelectionUI();
+
         state.nodes.forEach((node, index) => {
+            const isSelected = selectedNodeIds.has(node.id);
+            const nodeColor = node.color || null;
             const card = document.createElement('div');
-            card.className = `draggable-item p-4 rounded-xl border flex flex-col justify-between space-y-3 ${node.status==='active'?'border-gold-500 bg-forest-900 shadow-lg':node.status==='completed'?'border-green-800/80 bg-forest-950/60 opacity-80':'border-forest-700 bg-forest-900/60'}`;
+            card.className = `draggable-item p-4 rounded-xl border flex flex-col justify-between space-y-3 transition-all ${
+                node.status === 'active' ? 'bg-forest-900 shadow-lg' :
+                node.status === 'completed' ? 'bg-forest-950/60 opacity-80' : 'bg-forest-900/60'
+            }`;
             card.draggable = true;
             card.dataset.id = node.id;
             card.dataset.index = index;
 
+            // Farbzuordnung / Umrandung
+            if (nodeColor) {
+                card.style.borderColor = nodeColor;
+                card.style.borderWidth = '2.5px';
+                card.style.boxShadow = `0 0 16px ${nodeColor}66, inset 0 0 6px ${nodeColor}18`;
+            } else {
+                card.style.borderColor = node.status === 'active' ? '#eab308' : (node.status === 'completed' ? '#166534' : '#1e3a30');
+                card.style.borderWidth = '1px';
+                card.style.boxShadow = '';
+            }
+
             card.innerHTML = `
                 <div>
-                    <div class="flex justify-between items-center border-b border-forest-800 pb-2 mb-2">
-                        <h3 class="font-cinzel text-sm font-bold text-gray-100">${node.title}</h3>
-                        <select onchange="updateNodeStatus('${node.id}', this.value)" onclick="event.stopPropagation()" class="bg-forest-950 text-gold-400 border border-forest-700 text-[10px] rounded p-1">
+                    <div class="flex justify-between items-center border-b border-forest-800 pb-2 mb-2 gap-2">
+                        <div class="flex items-center gap-2 flex-1 min-w-0">
+                            <input type="checkbox" class="node-select-chk rounded bg-forest-950 border-forest-600 text-gold-500 focus:ring-0 cursor-pointer w-4 h-4 flex-shrink-0" data-id="${node.id}" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation()">
+                            <h3 class="font-cinzel text-sm font-bold text-gray-100 truncate" title="${escapeAttr(node.title)}">${escapeHTML(node.title)}</h3>
+                        </div>
+                        <select onchange="updateNodeStatus('${node.id}', this.value)" onclick="event.stopPropagation()" class="bg-forest-950 text-gold-400 border border-forest-700 text-[10px] rounded p-1 flex-shrink-0">
                             <option value="planned" ${node.status==='planned'?'selected':''}>Geplant</option>
                             <option value="active" ${node.status==='active'?'selected':''}>Aktive Szene</option>
                             <option value="completed" ${node.status==='completed'?'selected':''}>Abgeschlossen</option>
                             <option value="bypassed" ${node.status==='bypassed'?'selected':''}>Übersprungen</option>
                         </select>
                     </div>
-                    <p class="text-xs text-gray-300">${node.description}</p>
-                    ${node.clues ? `<p class="text-[11px] text-gold-300 mt-1"><strong>Hinweis:</strong> ${node.clues}</p>` : ''}
+                    <p class="text-xs text-gray-300 leading-relaxed">${escapeHTML(node.description || '')}</p>
+                    ${node.clues ? `<p class="text-[11px] text-gold-300 mt-1.5 leading-snug"><strong>Hinweis:</strong> ${escapeHTML(node.clues)}</p>` : ''}
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-forest-800/60">
-                    <button class="add-to-recap-btn text-xs px-2.5 py-1 bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 rounded border border-gold-500/30 font-semibold transition-colors flex items-center gap-1" title="Titel zum Rückblick hinzufügen">+ Rückblick</button>
-                    <div class="flex items-center gap-2">
-                        <button class="edit-node text-xs text-gold-400 hover:text-gold-300 transition-colors">Bearbeiten</button>
-                        <button class="delete-node text-xs text-red-400 hover:text-red-300 transition-colors">Löschen</button>
+                    <!-- Farbwahl für diese einzelne Karte -->
+                    <div class="flex items-center gap-1" onclick="event.stopPropagation()" title="Farbe zuordnen">
+                        <button type="button" onclick="toggleNodeColor('${node.id}', null)" class="w-3.5 h-3.5 rounded-full border border-forest-700/60 text-[9px] text-gray-400 hover:text-white flex items-center justify-center ${!nodeColor ? 'ring-1 ring-gold-400' : 'opacity-40'}" title="Farbe entfernen">✕</button>
+                        <button type="button" onclick="toggleNodeColor('${node.id}', '#3b82f6')" class="w-3.5 h-3.5 rounded-full border border-blue-400/80 bg-blue-500 ${nodeColor==='#3b82f6' ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'}" title="Blau"></button>
+                        <button type="button" onclick="toggleNodeColor('${node.id}', '#22c55e')" class="w-3.5 h-3.5 rounded-full border border-green-400/80 bg-green-500 ${nodeColor==='#22c55e' ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'}" title="Grün"></button>
+                        <button type="button" onclick="toggleNodeColor('${node.id}', '#eab308')" class="w-3.5 h-3.5 rounded-full border border-yellow-400/80 bg-yellow-500 ${nodeColor==='#eab308' ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'}" title="Gelb"></button>
+                        <button type="button" onclick="toggleNodeColor('${node.id}', '#f97316')" class="w-3.5 h-3.5 rounded-full border border-orange-400/80 bg-orange-500 ${nodeColor==='#f97316' ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'}" title="Orange"></button>
+                        <button type="button" onclick="toggleNodeColor('${node.id}', '#ef4444')" class="w-3.5 h-3.5 rounded-full border border-red-400/80 bg-red-500 ${nodeColor==='#ef4444' ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'}" title="Rot"></button>
+                        <button type="button" onclick="toggleNodeColor('${node.id}', '#a855f7')" class="w-3.5 h-3.5 rounded-full border border-purple-400/80 bg-purple-500 ${nodeColor==='#a855f7' ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'}" title="Lila"></button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button class="add-to-recap-btn text-[11px] px-2 py-0.5 bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 rounded border border-gold-500/30 font-semibold transition-colors flex items-center gap-1" title="Titel zum Rückblick hinzufügen">+ Rückblick</button>
+                        <button class="edit-node text-[11px] text-gold-400 hover:text-gold-300 transition-colors">Bearbeiten</button>
+                        <button class="delete-node text-[11px] text-red-400 hover:text-red-300 transition-colors">Löschen</button>
                     </div>
                 </div>
             `;
+
+            // Checkbox Handler
+            const chk = card.querySelector('.node-select-chk');
+            if (chk) {
+                chk.onchange = (e) => {
+                    toggleNodeSelection(node.id, e.target.checked);
+                };
+            }
 
             // Drag & Drop reordering (ID-basiert & robust)
             card.ondragstart = (e) => {
@@ -4520,6 +5438,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             card.querySelector('.delete-node').onclick = () => {
                 if (confirm(`Szene "${node.title}" wirklich löschen?`)) {
                     trackDeletion('nodes', node.id);
+                    selectedNodeIds.delete(node.id);
                     state.nodes = state.nodes.filter(n => n.id !== node.id);
                     saveState();
                     renderNodesTab();
@@ -4527,6 +5446,25 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             };
             container.appendChild(card);
         });
+
+        // Toolbar Buttons binden
+        const selectAllNodesBtn = document.getElementById('selectAllNodesBtn');
+        if (selectAllNodesBtn && !selectAllNodesBtn.dataset.bound) {
+            selectAllNodesBtn.dataset.bound = '1';
+            selectAllNodesBtn.onclick = toggleSelectAllNodes;
+        }
+
+        const completeSelectedNodesBtn = document.getElementById('completeSelectedNodesBtn');
+        if (completeSelectedNodesBtn && !completeSelectedNodesBtn.dataset.bound) {
+            completeSelectedNodesBtn.dataset.bound = '1';
+            completeSelectedNodesBtn.onclick = completeSelectedNodes;
+        }
+
+        const deleteSelectedNodesBtn = document.getElementById('deleteSelectedNodesBtn');
+        if (deleteSelectedNodesBtn && !deleteSelectedNodesBtn.dataset.bound) {
+            deleteSelectedNodesBtn.dataset.bound = '1';
+            deleteSelectedNodesBtn.onclick = deleteSelectedNodes;
+        }
 
         const clearAllNodesBtn = document.getElementById('clearAllNodesBtn');
         if (clearAllNodesBtn && !clearAllNodesBtn.dataset.bound) {
@@ -4541,6 +5479,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                         if (n && n.id) trackDeletion('nodes', n.id);
                     });
                     state.nodes = [];
+                    selectedNodeIds.clear();
                     saveState();
                     renderNodesTab();
                     showToast('Alle Ablaufplan-Karten gelöscht.', 'info');
@@ -4579,8 +5518,34 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         document.getElementById('nodeTitleInput').value = n ? n.title : '';
         document.getElementById('nodeDescInput').value = n ? n.description : '';
         document.getElementById('nodeCluesInput').value = n ? n.clues : '';
+        
+        currentSelectedNodeModalColor = n ? (n.color || null) : null;
+        document.getElementById('nodeColorInput').value = currentSelectedNodeModalColor || '';
+        updateNodeModalColorButtons();
+
         document.getElementById('nodeModal').classList.remove('hidden');
     }
+
+    function updateNodeModalColorButtons() {
+        document.querySelectorAll('.node-modal-color-btn').forEach(btn => {
+            const col = btn.getAttribute('data-color');
+            if ((!col && !currentSelectedNodeModalColor) || (col && col === currentSelectedNodeModalColor)) {
+                btn.classList.add('ring-2', 'ring-white', 'scale-110');
+            } else {
+                btn.classList.remove('ring-2', 'ring-white', 'scale-110');
+            }
+        });
+    }
+
+    // Modal Farbwahl Buttons binden
+    document.querySelectorAll('.node-modal-color-btn').forEach(btn => {
+        btn.onclick = () => {
+            const col = btn.getAttribute('data-color');
+            currentSelectedNodeModalColor = col || null;
+            document.getElementById('nodeColorInput').value = currentSelectedNodeModalColor || '';
+            updateNodeModalColorButtons();
+        };
+    });
 
     document.getElementById('addNodeBtn').onclick = () => openNodeModalForEdit(null);
     document.querySelectorAll('.closeNodeModalBtn').forEach(b => b.onclick = () => document.getElementById('nodeModal').classList.add('hidden'));
@@ -4588,12 +5553,15 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     document.getElementById('nodeForm').onsubmit = (e) => {
         e.preventDefault();
         const id = document.getElementById('nodeIdInput').value;
+        const col = document.getElementById('nodeColorInput').value || null;
         const nodeObj = {
             id: id || 'n-' + Date.now(),
             title: document.getElementById('nodeTitleInput').value,
             status: id ? (state.nodes.find(x => x.id === id)?.status || 'planned') : 'planned',
             description: document.getElementById('nodeDescInput').value,
-            clues: document.getElementById('nodeCluesInput').value
+            clues: document.getElementById('nodeCluesInput').value,
+            color: col,
+            outlines: col ? [col] : []
         };
         if (id) {
             const idx = state.nodes.findIndex(x => x.id === id);
@@ -4906,6 +5874,13 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                                 <div id="hp-bar-${c.id}" class="h-full rounded-full transition-all duration-300" style="width: ${hpPct}%; background-color: ${hpBarColor};"></div>
                             </div>
                             <input type="text" class="name-input" value="${c.name}" oninput="updateName('${c.id}', this.value)" onclick="event.stopPropagation()"/>
+                            ${(c.monsterData && (c.monsterData.resistances || c.monsterData.immunities || c.monsterData.vulnerabilities)) ? `
+                                <div class="flex flex-wrap gap-1 mt-1 text-[9px]">
+                                    ${c.monsterData.resistances ? `<span class="px-1.5 py-0.5 rounded bg-sky-950/80 text-sky-300 border border-sky-600/50 font-medium" title="Resistenzen: ${c.monsterData.resistances}">Res: ${c.monsterData.resistances}</span>` : ''}
+                                    ${c.monsterData.immunities ? `<span class="px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-300 border border-purple-500/50 font-bold" title="Immunitäten: ${c.monsterData.immunities}">Imm: ${c.monsterData.immunities}</span>` : ''}
+                                    ${c.monsterData.vulnerabilities ? `<span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-bold" title="Anfälligkeiten: ${c.monsterData.vulnerabilities}">Anf: ${c.monsterData.vulnerabilities}</span>` : ''}
+                                </div>
+                            ` : ''}
                         </div>
                         <div class="hp-section" onclick="event.stopPropagation()">
                             <div class="hp-stats">
@@ -5599,7 +6574,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     // 1. Service Worker Registration
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=28.0', { updateViaCache: 'none' }).then((reg) => {
+            navigator.serviceWorker.register('./sw.js?v=31.0', { updateViaCache: 'none' }).then((reg) => {
                 console.log('[PWA] Service Worker aktiv mit Scope:', reg.scope);
                 reg.update();
             }).catch((err) => {
@@ -5621,7 +6596,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     if ('caches' in window) {
         caches.keys().then((keys) => {
             keys.forEach((key) => {
-                if (key !== 'sylvanus-codex-v28.0') {
+                if (key !== 'sylvanus-codex-v30.0') {
                     console.log('[PWA] Lösche veralteten Cache:', key);
                     caches.delete(key);
                 }
@@ -6118,7 +7093,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             if (state.activeTab === 'orte') drawOrteThreads();
         });
         renderSecretsTab();
-        fullNameGeneratorReset();
+                fullNameGeneratorReset();
+        fullOrtsnamenReset();
         renderNPCsTab();
         renderMonstersTab();
         renderNodesTab();
