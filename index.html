@@ -13,7 +13,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <meta name="theme-color" content="#0b1814">
 
-    <title>Sylvanus Spielleiter-Codex v27 (PWA)</title>
+    <title>Sylvanus Spielleiter-Codex v28 (PWA)</title>
 
     <!-- Google Fonts: Cinzel for Headings & Inter for Body -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -709,7 +709,7 @@
             </div>
             <div>
                 <h1 class="font-cinzel text-lg sm:text-xl font-bold tracking-wider text-gold-400">Sylvanus</h1>
-                <p class="text-[10px] text-gray-300 dark:text-forest-300 font-medium tracking-widest">Spielleiter-Codex <span class="text-gold-400 font-bold">v27</span></p>
+                <p class="text-[10px] text-gray-300 dark:text-forest-300 font-medium tracking-widest">Spielleiter-Codex <span class="text-gold-400 font-bold">v28</span></p>
             </div>
         </div>
 
@@ -1312,23 +1312,26 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     </div>
 </div>
 
-<!-- MODAL: XP-BUDGET RECHNER -->
+<!-- MODAL: XP-BUDGET RECHNER (LEICHT, MITTEL, SCHWER) -->
 <div id="xpBudgetModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-forest-900 border border-gold-500/40 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+    <div class="bg-forest-900 border border-gold-500/40 rounded-xl max-w-2xl w-full p-6 space-y-5 shadow-2xl">
         <div class="flex justify-between items-center border-b border-gold-500/20 pb-3">
-            <h3 class="font-cinzel text-lg font-bold text-gold-400">XP-Budget Rechner</h3>
+            <div class="flex items-center gap-2">
+                <span class="text-gold-400 font-bold text-base">✦</span>
+                <h3 class="font-cinzel text-lg font-bold text-gold-400">XP-Budget Rechner</h3>
+            </div>
             <button type="button" onclick="closeXpBudgetModal()" class="text-gray-400 hover:text-white font-bold text-sm">✕</button>
         </div>
 
         <div class="space-y-4 text-xs text-gray-200">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-2 gap-4 bg-forest-950/70 p-3.5 rounded-xl border border-forest-800">
                 <div>
-                    <label class="block text-gray-400 mb-1 font-medium">Spieler</label>
-                    <input type="number" id="xpCalcPlayerCount" min="1" max="20" value="4" oninput="calculateXpBudget()" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100 font-semibold focus:border-gold-500">
+                    <label class="block text-gray-400 mb-1 font-medium">Anzahl Spieler</label>
+                    <input type="number" id="xpCalcPlayerCount" min="1" max="20" value="4" oninput="onXpCalcInputChange()" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2.5 text-gray-100 font-semibold focus:border-gold-500 focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-gray-400 mb-1 font-medium">Char-Level</label>
-                    <select id="xpCalcCharLevel" onchange="calculateXpBudget()" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100 font-semibold focus:border-gold-500">
+                    <label class="block text-gray-400 mb-1 font-medium">Charakter-Level</label>
+                    <select id="xpCalcCharLevel" onchange="onXpCalcInputChange()" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2.5 text-gray-100 font-semibold focus:border-gold-500 focus:outline-none">
                         <option value="1">Level 1</option>
                         <option value="2">Level 2</option>
                         <option value="3">Level 3</option>
@@ -1351,38 +1354,90 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                         <option value="20">Level 20</option>
                     </select>
                 </div>
-                <div>
-                    <label class="block text-gray-400 mb-1 font-medium">Schwierigkeit</label>
-                    <select id="xpCalcDifficulty" onchange="calculateXpBudget()" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100 font-semibold focus:border-gold-500">
-                        <option value="niedrig">Niedrig</option>
-                        <option value="mittel" selected>Mittel</option>
-                        <option value="hoch">Hoch</option>
-                    </select>
-                </div>
             </div>
 
-            <div class="bg-forest-950/80 border border-forest-700/60 rounded-xl p-3.5 space-y-2">
-                <div class="flex justify-between items-center text-xs text-gray-400">
-                    <span>Budget pro Charakter:</span>
-                    <span id="xpCalcPerChar" class="font-bold text-gray-200">750 XP</span>
+            <!-- Alle 3 Schwierigkeitsgrade gleichzeitig anzeigen -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                <!-- Leicht (Niedrig) -->
+                <div class="bg-forest-950/90 border border-emerald-700/50 hover:border-emerald-500/70 rounded-xl p-3.5 flex flex-col justify-between transition-colors shadow-md">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between border-b border-emerald-900/50 pb-2">
+                            <span class="font-cinzel font-bold text-emerald-400 text-sm">Leicht</span>
+                            <span class="text-[10px] text-emerald-400/80 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800/60 font-medium">Niedrig</span>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-gray-400">Gesamtbudget:</div>
+                            <div id="xpCalcTotal_niedrig" class="text-lg font-extrabold text-emerald-300 tracking-wide">2.000 XP</div>
+                        </div>
+                        <div class="text-[11px] text-gray-400">
+                            <span>Pro Spieler:</span>
+                            <span id="xpCalcPerChar_niedrig" class="text-gray-200 font-semibold ml-1">500 XP</span>
+                        </div>
+                        <div class="text-[11px] text-gray-400 border-t border-forest-800/60 pt-1.5">
+                            <span>Richtwert:</span>
+                            <div id="xpCalcCr_niedrig" class="text-emerald-400/90 font-medium truncate mt-0.5">~ CR 5 (1.800 XP)</div>
+                        </div>
+                    </div>
+                    <div class="pt-3 mt-3 border-t border-forest-800/60">
+                        <button type="button" onclick="applyXpBudgetTier('niedrig')" class="w-full py-1.5 px-3 rounded-lg bg-emerald-900/40 hover:bg-emerald-800/60 border border-emerald-600/50 text-emerald-200 font-bold text-xs transition-colors">Leicht wählen</button>
+                    </div>
                 </div>
-                <div class="flex justify-between items-center text-sm font-bold text-gold-400 border-t border-forest-800/60 pt-2">
-                    <span>Gesamtbudget:</span>
-                    <span id="xpCalcTotal" class="text-base text-gold-300">3.000 XP</span>
+
+                <!-- Mittel -->
+                <div class="bg-forest-950/90 border-2 border-gold-500/70 rounded-xl p-3.5 flex flex-col justify-between shadow-lg shadow-gold-500/5">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between border-b border-gold-500/30 pb-2">
+                            <span class="font-cinzel font-bold text-gold-300 text-sm">Mittel</span>
+                            <span class="text-[10px] text-gold-300 bg-[#1e2f23] px-2 py-0.5 rounded border border-gold-500/40 font-semibold">Standard</span>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-gray-400">Gesamtbudget:</div>
+                            <div id="xpCalcTotal_mittel" class="text-lg font-extrabold text-gold-300 tracking-wide">3.000 XP</div>
+                        </div>
+                        <div class="text-[11px] text-gray-400">
+                            <span>Pro Spieler:</span>
+                            <span id="xpCalcPerChar_mittel" class="text-gray-200 font-semibold ml-1">750 XP</span>
+                        </div>
+                        <div class="text-[11px] text-gray-400 border-t border-forest-800/60 pt-1.5">
+                            <span>Richtwert:</span>
+                            <div id="xpCalcCr_mittel" class="text-[#eacb67] font-semibold truncate mt-0.5">~ CR 7 (2.900 XP)</div>
+                        </div>
+                    </div>
+                    <div class="pt-3 mt-3 border-t border-forest-800/60">
+                        <button type="button" onclick="applyXpBudgetTier('mittel')" class="w-full py-1.5 px-3 rounded-lg bg-gold-500 hover:bg-gold-400 text-forest-950 font-black text-xs transition-colors shadow-md">Mittel wählen</button>
+                    </div>
                 </div>
-                <div class="text-[11px] text-gray-400 pt-1.5 border-t border-forest-800/60 flex justify-between items-center">
-                    <span>Empfohlener Richtwert:</span>
-                    <span id="xpCalcCrSuggest" class="text-[#eacb67] font-semibold">~ CR 7 (2.900 XP)</span>
+
+                <!-- Schwer (Hoch) -->
+                <div class="bg-forest-950/90 border border-red-800/50 hover:border-red-600/70 rounded-xl p-3.5 flex flex-col justify-between transition-colors shadow-md">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between border-b border-red-900/50 pb-2">
+                            <span class="font-cinzel font-bold text-red-400 text-sm">Schwer</span>
+                            <span class="text-[10px] text-red-400/80 bg-red-950 px-2 py-0.5 rounded border border-red-800/60 font-medium">Hoch</span>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-gray-400">Gesamtbudget:</div>
+                            <div id="xpCalcTotal_hoch" class="text-lg font-extrabold text-red-300 tracking-wide">4.400 XP</div>
+                        </div>
+                        <div class="text-[11px] text-gray-400">
+                            <span>Pro Spieler:</span>
+                            <span id="xpCalcPerChar_hoch" class="text-gray-200 font-semibold ml-1">1.100 XP</span>
+                        </div>
+                        <div class="text-[11px] text-gray-400 border-t border-forest-800/60 pt-1.5">
+                            <span>Richtwert:</span>
+                            <div id="xpCalcCr_hoch" class="text-red-400/90 font-medium truncate mt-0.5">~ CR 8 (3.900 XP)</div>
+                        </div>
+                    </div>
+                    <div class="pt-3 mt-3 border-t border-forest-800/60">
+                        <button type="button" onclick="applyXpBudgetTier('hoch')" class="w-full py-1.5 px-3 rounded-lg bg-red-900/40 hover:bg-red-800/60 border border-red-700/50 text-red-200 font-bold text-xs transition-colors">Schwer wählen</button>
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="flex justify-between items-center pt-2 border-t border-forest-800">
-            <button type="button" onclick="resetXpBudget(); closeXpBudgetModal();" class="px-3 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-gray-300 text-xs font-semibold transition-colors">Zurücksetzen</button>
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="closeXpBudgetModal()" class="px-3 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-gray-300 text-xs transition-colors">Abbrechen</button>
-                <button type="button" onclick="applyXpBudgetFromModal()" class="px-4 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-forest-950 font-bold text-xs transition-colors shadow-md">Budget übernehmen</button>
-            </div>
+            <button type="button" onclick="resetXpBudget(); closeXpBudgetModal();" class="px-3.5 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-gray-300 text-xs font-semibold transition-colors">Budget zurücksetzen</button>
+            <button type="button" onclick="closeXpBudgetModal()" class="px-4 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-gray-300 text-xs transition-colors font-medium">Schließen</button>
         </div>
     </div>
 </div>
@@ -1422,7 +1477,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 <div><label class="block text-[11px] text-gray-400 mb-1">Kreaturentyp</label><input id="monsterTypeInput" type="text" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100"></div>
                 <div class="grid grid-cols-2 gap-2">
                     <div><label class="block text-[11px] text-gold-300 font-semibold mb-1">HG / CR</label><input id="monsterCrInput" type="text" oninput="onMonsterCrInput()" class="w-full bg-forest-950 border border-gold-500/30 text-xs rounded-lg p-2 text-gold-300 font-bold" placeholder="z.B. 5"></div>
-                    <div><label class="block text-[11px] text-gray-400 mb-1">XP</label><input id="monsterXpInput" type="number" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100" placeholder="z.B. 1800"></div>
+                    <div><label class="block text-[11px] text-gray-400 mb-1">XP</label><input id="monsterXpInput" type="number" oninput="onMonsterXpInput()" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2 text-gray-100" placeholder="z.B. 1800"></div>
                 </div>
             </div>
 
@@ -1912,6 +1967,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         locations: DEFAULT_LOCATIONS,
         sessionHook: '',
         xpBudget: 0,
+        xpBudgetCalc: { players: 4, level: 5 },
         checklist: [{ id: '1', text: 'Spionage-Hinweis auflösen', done: true }],
         recap: ['Die Helden entkamen knapp.'],
         combatants: [{ id: '1', name: 'Held Paladin', init: 20, hp: 50, maxHp: 50, tempHp: 0, img: '', conditions: [], history: ['Start'], initColor: null }],
@@ -2002,11 +2058,22 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         };
     }
 
+    function cleanCrInput(cr) {
+        if (cr === undefined || cr === null) return '';
+        let str = String(cr).trim();
+        str = str.replace(/^(cr|hg)\s*:?\s*/i, '').trim();
+        return str;
+    }
+
     function getXpForCr(cr) {
-        if (!cr) return null;
-        const c = String(cr).trim().toLowerCase();
+        const clean = cleanCrInput(cr);
+        if (!clean) return null;
+        const c = clean.toLowerCase();
         const map = {
-            '0': 10, '1/8': 25, '1/4': 50, '1/2': 100,
+            '0': 10,
+            '1/8': 25, '0.125': 25,
+            '1/4': 50, '0.25': 50,
+            '1/2': 100, '0.5': 100,
             '1': 200, '2': 450, '3': 700, '4': 1100, '5': 1800,
             '6': 2300, '7': 2900, '8': 3900, '9': 5000, '10': 5900,
             '11': 7200, '12': 8400, '13': 10000, '14': 11500, '15': 13000,
@@ -2017,20 +2084,50 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         return map[c] !== undefined ? map[c] : null;
     }
 
+    function getCrForXp(xp) {
+        if (xp === undefined || xp === null) return '';
+        const digits = parseInt(String(xp).replace(/[^\d]/g, ''), 10);
+        if (isNaN(digits) || digits <= 0) return '';
+        const exact = CR_XP_TABLE.find(item => item.xp === digits);
+        if (exact) return exact.cr;
+        let match = CR_XP_TABLE[0];
+        for (let i = 0; i < CR_XP_TABLE.length; i++) {
+            if (CR_XP_TABLE[i].xp <= digits) {
+                match = CR_XP_TABLE[i];
+            } else {
+                break;
+            }
+        }
+        return match.cr;
+    }
+
     function onMonsterCrInput() {
         const crInput = document.getElementById('monsterCrInput');
         const xpInput = document.getElementById('monsterXpInput');
         if (!crInput || !xpInput) return;
-        const cr = crInput.value.trim();
+        const cr = cleanCrInput(crInput.value);
         const matchedXp = getXpForCr(cr);
-        if (matchedXp !== null && (!xpInput.value || xpInput.value === '0')) {
+        if (matchedXp !== null) {
             xpInput.value = matchedXp;
+        }
+    }
+
+    function onMonsterXpInput() {
+        const crInput = document.getElementById('monsterCrInput');
+        const xpInput = document.getElementById('monsterXpInput');
+        if (!crInput || !xpInput) return;
+        const digits = parseInt(String(xpInput.value).replace(/[^\d]/g, ''), 10);
+        if (!isNaN(digits) && digits > 0) {
+            const derivedCr = getCrForXp(digits);
+            if (derivedCr) {
+                crInput.value = derivedCr;
+            }
         }
     }
 
     function normalizeMonster(m) {
         if (!m || typeof m !== 'object') return null;
-        const crVal = m.cr !== undefined ? String(m.cr) : (m.hg !== undefined ? String(m.hg) : '');
+        let crVal = (m.cr !== undefined && m.cr !== null) ? cleanCrInput(m.cr) : ((m.hg !== undefined && m.hg !== null) ? cleanCrInput(m.hg) : '');
         const rawXp = m.xp ?? m.ep ?? m.experience ?? m.XP;
         let xpStr = '';
         if (rawXp !== undefined && rawXp !== null && String(rawXp).trim() !== '') {
@@ -2039,7 +2136,10 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 xpStr = digits + ' XP';
             }
         }
-        // Falls XP fehlt oder 0 XP ist, aber eine CR hinterlegt ist, XP automatisch aus CR ableiten
+        // Beidseitige automatische Ableitung: falls CR fehlt, aus XP ableiten; falls XP fehlt, aus CR ableiten
+        if (!crVal && xpStr) {
+            crVal = getCrForXp(xpStr);
+        }
         if ((!xpStr || xpStr === '0 XP') && crVal) {
             const autoXp = getXpForCr(crVal);
             if (autoXp !== null) {
@@ -2186,7 +2286,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
 
     function loadState() {
         try {
-            let saved = localStorage.getItem('sylvanus_codex_data_v27');
+            let saved = localStorage.getItem('sylvanus_codex_data_v28');
+            if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v27');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v26');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v25');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v24');
@@ -2233,6 +2334,12 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 if (Array.isArray(state.locations)) {
                     state.locations = state.locations.map(normalizeLocation).filter(Boolean);
                 }
+                if (!state.xpBudgetCalc || typeof state.xpBudgetCalc !== 'object') {
+                    state.xpBudgetCalc = { players: 4, level: 5 };
+                } else {
+                    state.xpBudgetCalc.players = Math.max(1, parseInt(state.xpBudgetCalc.players, 10) || 4);
+                    state.xpBudgetCalc.level = Math.max(1, Math.min(20, parseInt(state.xpBudgetCalc.level, 10) || 5));
+                }
             }
         } catch (e) { console.error("Fehler beim Laden:", e); }
     }
@@ -2253,6 +2360,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     function saveStateLocally() {
         try {
             const serialized = JSON.stringify(state);
+            try { localStorage.setItem('sylvanus_codex_data_v28', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v27', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v26', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v25', serialized); } catch (e) {}
@@ -3434,6 +3542,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 ${m.vulnerabilities ? `<p><strong class="text-[#eacb67]">Anfälligkeiten:</strong> <span class="text-gray-200">${m.vulnerabilities}</span></p>` : ''}
                 ${m.senses ? `<p><strong class="text-[#eacb67]">Sinne:</strong> <span class="text-gray-200">${m.senses}</span></p>` : ''}
                 ${m.languages ? `<p><strong class="text-[#eacb67]">Sprachen:</strong> <span class="text-gray-200">${m.languages}</span></p>` : ''}
+                <p><strong class="text-[#eacb67]">HG / CR:</strong> <span class="text-gold-300 font-bold">${(m.cr !== undefined && m.cr !== null && String(m.cr).trim() !== '') ? cleanCrInput(m.cr) : (m.xp ? getCrForXp(m.xp) : '—')}</span></p>
                 <p><strong class="text-[#eacb67]">Übungsbonus:</strong> <span class="text-gray-200">${m.profBonus ? (m.profBonus.toString().startsWith('+') || m.profBonus.toString().startsWith('-') ? m.profBonus : '+' + m.profBonus) : '+2'}</span></p>
             </div>
 
@@ -3457,7 +3566,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     <p class="text-xs text-gray-400">${m.type}</p>
                 </div>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
-                    ${m.cr ? `<div class="bg-[#163328] text-gold-300 border border-gold-500/40 text-xs font-bold px-2 py-1 rounded-md">CR ${m.cr}</div>` : ''}
+                    ${((m.cr !== undefined && m.cr !== null && String(m.cr).trim() !== '') || (m.xp && getCrForXp(m.xp))) ? `<div class="bg-[#163328] text-gold-300 border border-gold-500/40 text-xs font-bold px-2 py-1 rounded-md">CR ${cleanCrInput(m.cr) || getCrForXp(m.xp)}</div>` : ''}
                     <div class="bg-[#213a30] text-[#eacb67] border border-[#385e50] text-xs font-bold px-3 py-1 rounded-md">
                         ${m.xp ? (m.xp.toString().includes('XP') ? m.xp : m.xp + ' XP') : '0 XP'}
                     </div>
@@ -3658,31 +3767,50 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         return `~ CR ${match.cr} (${formatNumberDE(match.xp)} XP)`;
     }
 
+    function onXpCalcInputChange() {
+        const playersInput = document.getElementById('xpCalcPlayerCount');
+        const levelSelect = document.getElementById('xpCalcCharLevel');
+        if (playersInput && levelSelect) {
+            const p = Math.max(1, parseInt(playersInput.value, 10) || 1);
+            const lvl = Math.max(1, Math.min(20, parseInt(levelSelect.value, 10) || 1));
+            state.xpBudgetCalc = { players: p, level: lvl };
+            saveStateLocally();
+        }
+        calculateXpBudget();
+    }
+
     function calculateXpBudget() {
         const playersInput = document.getElementById('xpCalcPlayerCount');
         const levelSelect = document.getElementById('xpCalcCharLevel');
-        const diffSelect = document.getElementById('xpCalcDifficulty');
-        if (!playersInput || !levelSelect || !diffSelect) return 0;
+        const players = (playersInput && playersInput.value) ? Math.max(1, parseInt(playersInput.value, 10) || 1) : (state.xpBudgetCalc?.players || 4);
+        const level = (levelSelect && levelSelect.value) ? Math.max(1, Math.min(20, parseInt(levelSelect.value, 10) || 1)) : (state.xpBudgetCalc?.level || 5);
 
-        const players = Math.max(1, parseInt(playersInput.value, 10) || 1);
-        const level = Math.max(1, Math.min(20, parseInt(levelSelect.value, 10) || 1));
-        const diff = diffSelect.value || 'mittel';
+        const row = XP_BUDGET_TABLE[level] || { niedrig: 500, mittel: 750, hoch: 1100 };
+        const tiers = [
+            { id: 'niedrig', perChar: row.niedrig, total: row.niedrig * players },
+            { id: 'mittel', perChar: row.mittel, total: row.mittel * players },
+            { id: 'hoch', perChar: row.hoch, total: row.hoch * players }
+        ];
 
-        const perChar = (XP_BUDGET_TABLE[level] && XP_BUDGET_TABLE[level][diff]) ? XP_BUDGET_TABLE[level][diff] : 0;
-        const total = perChar * players;
+        tiers.forEach(t => {
+            const perCharEl = document.getElementById(`xpCalcPerChar_${t.id}`);
+            const totalEl = document.getElementById(`xpCalcTotal_${t.id}`);
+            const crEl = document.getElementById(`xpCalcCr_${t.id}`);
+            if (perCharEl) perCharEl.textContent = `${formatNumberDE(t.perChar)} XP`;
+            if (totalEl) totalEl.textContent = `${formatNumberDE(t.total)} XP`;
+            if (crEl) crEl.textContent = getRecommendedCrForXp(t.total);
+        });
 
-        const perCharEl = document.getElementById('xpCalcPerChar');
-        const totalEl = document.getElementById('xpCalcTotal');
-        const crSuggestEl = document.getElementById('xpCalcCrSuggest');
-
-        if (perCharEl) perCharEl.textContent = `${formatNumberDE(perChar)} XP`;
-        if (totalEl) totalEl.textContent = `${formatNumberDE(total)} XP`;
-        if (crSuggestEl) crSuggestEl.textContent = getRecommendedCrForXp(total);
-
-        return total;
+        return tiers;
     }
 
     function openXpBudgetModal() {
+        const playersInput = document.getElementById('xpCalcPlayerCount');
+        const levelSelect = document.getElementById('xpCalcCharLevel');
+        if (state.xpBudgetCalc) {
+            if (playersInput) playersInput.value = state.xpBudgetCalc.players || 4;
+            if (levelSelect) levelSelect.value = state.xpBudgetCalc.level || 5;
+        }
         calculateXpBudget();
         const modal = document.getElementById('xpBudgetModal');
         if (modal) modal.classList.remove('hidden');
@@ -3693,13 +3821,22 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         if (modal) modal.classList.add('hidden');
     }
 
-    function applyXpBudgetFromModal() {
-        const total = calculateXpBudget();
-        state.xpBudget = total;
+    function applyXpBudgetTier(tierKey) {
+        const playersInput = document.getElementById('xpCalcPlayerCount');
+        const levelSelect = document.getElementById('xpCalcCharLevel');
+        const players = (playersInput && playersInput.value) ? Math.max(1, parseInt(playersInput.value, 10) || 1) : (state.xpBudgetCalc?.players || 4);
+        const level = (levelSelect && levelSelect.value) ? Math.max(1, Math.min(20, parseInt(levelSelect.value, 10) || 1)) : (state.xpBudgetCalc?.level || 5);
+
+        state.xpBudgetCalc = { players, level };
+        const row = XP_BUDGET_TABLE[level] || { niedrig: 500, mittel: 750, hoch: 1100 };
+        const val = row[tierKey] ? (row[tierKey] * players) : 0;
+        const tierLabel = tierKey === 'niedrig' ? 'Leicht' : (tierKey === 'hoch' ? 'Schwer' : 'Mittel');
+
+        state.xpBudget = val;
         saveState();
         updateXpHeaderDisplays();
         closeXpBudgetModal();
-        showToast(`XP-Budget auf ${formatNumberDE(total)} XP festgelegt!`, 'success');
+        showToast(`XP-Budget auf ${formatNumberDE(val)} XP (${tierLabel}) festgelegt!`, 'success');
     }
 
     function resetXpBudget() {
@@ -3827,7 +3964,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                             <p class="text-xs text-gray-400 truncate mt-0.5">${m.type || 'Kreatur'}</p>
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
-                            ${m.cr ? `<div class="bg-[#15241e] text-gold-400 border border-gold-500/30 text-xs font-bold px-2 py-1 rounded-md">CR ${m.cr}</div>` : ''}
+                            ${((m.cr !== undefined && m.cr !== null && String(m.cr).trim() !== '') || (m.xp && getCrForXp(m.xp))) ? `<div class="bg-[#15241e] text-gold-400 border border-gold-500/30 text-xs font-bold px-2 py-1 rounded-md">CR ${cleanCrInput(m.cr) || getCrForXp(m.xp)}</div>` : ''}
                             <div class="bg-[#1b2f27] text-gray-300 border border-gray-700 text-xs font-bold px-2.5 py-1 rounded-md flex-shrink-0">
                                 ${m.xp ? (m.xp.toString().includes('XP') ? m.xp : m.xp + ' XP') : '0 XP'}
                             </div>
@@ -3889,7 +4026,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                             <p class="text-xs text-gray-400 truncate mt-0.5">${m.type || 'Kreatur'}</p>
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
-                            ${m.cr ? `<div class="bg-[#163328] text-gold-300 border border-gold-500/40 text-xs font-bold px-2 py-1 rounded-md">CR ${m.cr}</div>` : ''}
+                            ${((m.cr !== undefined && m.cr !== null && String(m.cr).trim() !== '') || (m.xp && getCrForXp(m.xp))) ? `<div class="bg-[#163328] text-gold-300 border border-gold-500/40 text-xs font-bold px-2 py-1 rounded-md">CR ${cleanCrInput(m.cr) || getCrForXp(m.xp)}</div>` : ''}
                             <div class="bg-[#213a30] text-[#eacb67] border border-[#385e50] text-xs font-bold px-2.5 py-1 rounded-md flex-shrink-0">
                                 ${m.xp ? (m.xp.toString().includes('XP') ? m.xp : m.xp + ' XP') : '0 XP'}
                             </div>
@@ -4125,7 +4262,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         document.getElementById('monsterIdInput').value = m ? m.id : '';
         document.getElementById('monsterNameInput').value = m ? m.name : '';
         document.getElementById('monsterTypeInput').value = m ? m.type : '';
-        document.getElementById('monsterCrInput').value = m ? (m.cr || '') : '';
+        document.getElementById('monsterCrInput').value = m ? (m.cr ? cleanCrInput(m.cr) : (m.xp ? getCrForXp(m.xp) : '')) : '';
         const rawXp = m ? (m.xp ?? m.ep ?? m.experience ?? '') : '';
         const cleanXp = String(rawXp).replace(/[^\d]/g, '');
         document.getElementById('monsterXpInput').value = cleanXp;
@@ -4236,8 +4373,11 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             if (name || desc) reactionsArr.push({ name: name || 'Reaktion', desc, legendary: isLeg });
         });
 
-        const crVal = (document.getElementById('monsterCrInput').value || '').trim();
+        let crVal = cleanCrInput(document.getElementById('monsterCrInput').value);
         let xpVal = (document.getElementById('monsterXpInput').value || '').trim();
+        if (!crVal && xpVal) {
+            crVal = getCrForXp(xpVal);
+        }
         if ((!xpVal || xpVal === '0') && crVal) {
             const autoXp = getXpForCr(crVal);
             if (autoXp !== null) xpVal = String(autoXp);
@@ -5459,7 +5599,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     // 1. Service Worker Registration
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=27.0', { updateViaCache: 'none' }).then((reg) => {
+            navigator.serviceWorker.register('./sw.js?v=28.0', { updateViaCache: 'none' }).then((reg) => {
                 console.log('[PWA] Service Worker aktiv mit Scope:', reg.scope);
                 reg.update();
             }).catch((err) => {
@@ -5481,7 +5621,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     if ('caches' in window) {
         caches.keys().then((keys) => {
             keys.forEach((key) => {
-                if (key !== 'sylvanus-codex-v27.0') {
+                if (key !== 'sylvanus-codex-v28.0') {
                     console.log('[PWA] Lösche veralteten Cache:', key);
                     caches.delete(key);
                 }
