@@ -13,7 +13,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <meta name="theme-color" content="#0b1814">
 
-    <title>Sylvanus Spielleiter-Codex v35 (PWA)</title>
+    <title>Sylvanus Spielleiter-Codex v37 (PWA)</title>
 
     <!-- Google Fonts: Cinzel for Headings & Inter for Body -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -243,7 +243,7 @@
         }
         .name-input:focus { outline: none; border-bottom-color: var(--accent-gold); }
 
-        .hp-section { display: flex; flex-direction: column; gap: 6px; width: 230px; max-width: 230px; flex-shrink: 0; border-right: 1px solid var(--border-subtle); padding-right: 14px; }
+        .hp-section { display: flex; flex-direction: column; gap: 6px; width: 268px; max-width: 268px; flex-shrink: 0; border-right: 1px solid var(--border-subtle); padding-right: 14px; }
         .hp-stats { display: flex; align-items: center; gap: 6px; font-weight: bold; flex-wrap: wrap; }
         .hp-display { font-size: 1rem; color: #22c55e; display: flex; align-items: center; gap: 4px; }
         .hp-number-input, .max-hp-input { width: 46px; background: var(--bg-input); border: 1px solid var(--border-subtle); padding: 3px; border-radius: 6px; text-align: center; font-size: 0.9rem; font-weight: bold; }
@@ -252,16 +252,18 @@
         .btn-full-hp { padding: 3px 6px; font-size: 0.68rem; background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-muted); border-radius: 6px; cursor: pointer; font-weight: bold; }
         .btn-full-hp:hover { background: var(--accent-gold); color: #0b1814; border-color: var(--accent-gold); }
 
-        .hp-inputs { display: flex; gap: 4px; }
-        .hp-inputs input[type="number"] { width: 50px; background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-main); padding: 4px; border-radius: 6px; text-align: center; font-size: 0.82rem; }
-        .hp-buttons { display: flex; gap: 3px; }
-        .hp-buttons button { padding: 4px 6px; font-size: 0.7rem; border: 1px solid transparent; }
+        .hp-inputs { display: flex; gap: 4px; align-items: center; }
+        .hp-inputs input[type="number"] { width: 44px; background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-main); padding: 4px 2px; border-radius: 6px; text-align: center; font-size: 0.8rem; flex-shrink: 0; }
+        .hp-buttons { display: flex; gap: 3px; flex-wrap: nowrap; }
+        .hp-buttons button { padding: 4px 5px; font-size: 0.68rem; border: 1px solid transparent; white-space: nowrap; }
         .btn-dmg { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
         .btn-dmg:hover { background: #ef4444; color: #fff; }
         .btn-heal { background: rgba(34, 197, 94, 0.15); color: #86efac; border-color: rgba(34, 197, 94, 0.3); }
         .btn-heal:hover { background: #22c55e; color: #fff; }
         .btn-temp { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.3); }
         .btn-temp:hover { background: #a855f7; color: #fff; }
+        .btn-temp-remove { background: rgba(107, 114, 128, 0.2); color: #d1d5db; border-color: rgba(156, 163, 175, 0.35); }
+        .btn-temp-remove:hover { background: #6b7280; color: #fff; }
 
         .history-container { display: flex; flex-direction: column; gap: 3px; }
         .history-header { font-size: 0.62rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; }
@@ -756,7 +758,7 @@
             </div>
             <div>
                 <h1 class="font-cinzel text-lg sm:text-xl font-bold tracking-wider text-gold-400">Sylvanus</h1>
-                <p class="text-[10px] text-gray-300 dark:text-forest-300 font-medium tracking-widest">Spielleiter-Codex <span class="text-gold-400 font-bold">v35</span></p>
+                <p class="text-[10px] text-gray-300 dark:text-forest-300 font-medium tracking-widest">Spielleiter-Codex <span class="text-gold-400 font-bold">v37</span></p>
             </div>
         </div>
 
@@ -796,6 +798,7 @@
             <button data-tab="monster" class="nav-tab px-3 py-2 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center space-x-2">Monster & Kampf</button>
             <button data-tab="knoten" class="nav-tab px-3 py-2 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center space-x-2">Ablaufplan</button>
             <button data-tab="initiative" class="nav-tab px-3 py-2 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center space-x-2">Initiative</button>
+            <button data-tab="preise" class="nav-tab px-3 py-2 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center space-x-2">Preise</button>
         </div>
     </nav>
 </header>
@@ -1099,7 +1102,7 @@
 
     <!-- TAB 5: MONSTER & KAMPF -->
     <section id="tab-monster" class="tab-content hidden space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-forest-900/60 p-3 sm:p-4 rounded-xl border border-forest-700/40">
+        <div class="sticky top-[116px] z-30 flex flex-wrap items-center justify-between gap-3 bg-[#0b1b16]/95 backdrop-blur-md p-3 sm:p-4 rounded-xl border border-forest-700/60 shadow-lg">
             <!-- 3 XP-Budget Richtwerte (Leicht, Mittel, Schwer) & Rechner-Button -->
             <div class="flex flex-wrap items-center gap-2">
                 <!-- Wenn Budget aktiv: Alle 3 Werte außerhalb anzeigen -->
@@ -1138,8 +1141,23 @@
                 </button>
             </div>
 
-            <!-- Rechts: Aktiv XP-Total Anzeige und + Monster hinzufügen -->
+            <!-- Rechts: Auswahl/Farbe, Aktiv XP-Total Anzeige und + Monster hinzufügen -->
             <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="selectAllMonstersBtn" onclick="toggleSelectAllMonsters()" class="px-2.5 py-1.5 rounded-lg bg-forest-950 hover:bg-forest-900 border border-forest-700 hover:border-gold-500/50 text-gray-300 hover:text-gold-400 text-xs font-medium transition-colors flex items-center gap-1.5" title="Monster per Checkbox auswählen">
+                    <span id="selectAllMonstersIcon">✓</span>
+                    <span id="selectAllMonstersText">Auswahl</span>
+                </button>
+                <div class="flex items-center gap-1.5 bg-forest-950/90 px-2.5 py-1.5 rounded-lg border border-forest-800" title="Farbe für ausgewählte Monster zuweisen">
+                    <span class="text-[10px] text-gray-400 font-semibold mr-0.5">Farbe:</span>
+                    <button type="button" onclick="setSelectedMonstersColor(null)" class="w-4 h-4 rounded-full border border-forest-600 bg-transparent text-[10px] text-gray-400 flex items-center justify-center hover:text-white" title="Farbe entfernen">✕</button>
+                    <button type="button" onclick="setSelectedMonstersColor('#3b82f6')" class="w-4 h-4 rounded-full border border-blue-400/80 bg-blue-500 hover:scale-110 transition-transform" title="Blau zuweisen"></button>
+                    <button type="button" onclick="setSelectedMonstersColor('#22c55e')" class="w-4 h-4 rounded-full border border-green-400/80 bg-green-500 hover:scale-110 transition-transform" title="Grün zuweisen"></button>
+                    <button type="button" onclick="setSelectedMonstersColor('#eab308')" class="w-4 h-4 rounded-full border border-yellow-400/80 bg-yellow-500 hover:scale-110 transition-transform" title="Gelb zuweisen"></button>
+                    <button type="button" onclick="setSelectedMonstersColor('#f97316')" class="w-4 h-4 rounded-full border border-orange-400/80 bg-orange-500 hover:scale-110 transition-transform" title="Orange zuweisen"></button>
+                    <button type="button" onclick="setSelectedMonstersColor('#ef4444')" class="w-4 h-4 rounded-full border border-red-400/80 bg-red-500 hover:scale-110 transition-transform" title="Rot zuweisen"></button>
+                    <button type="button" onclick="setSelectedMonstersColor('#a855f7')" class="w-4 h-4 rounded-full border border-purple-400/80 bg-purple-500 hover:scale-110 transition-transform" title="Lila zuweisen"></button>
+                </div>
+
                 <div id="headerActiveXpContainer" class="px-3.5 py-1.5 rounded-lg bg-forest-950 border border-forest-700/80 text-xs flex items-center gap-1.5 font-semibold text-gray-200 shadow-inner transition-all">
                     <span class="text-gray-400">Aktiv:</span>
                     <span id="headerActiveXpDisplay" class="text-gold-300 font-bold text-sm">0 XP</span>
@@ -1155,9 +1173,10 @@
         </div>
 
         <div class="space-y-3 pt-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-700/40 pb-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-700/40 pb-2">
                 <h3 class="font-cinzel text-md font-bold text-gray-400">Bibliothek (Archiv)</h3>
-                <div class="flex items-center gap-1.5 text-xs">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <input id="monsterLibSearchInput" type="text" oninput="onMonsterLibSearch(this.value)" placeholder="Bibliothek durchsuchen (Name)..." class="bg-forest-950 text-xs rounded-lg px-3 py-1.5 border border-forest-700 text-gray-200 w-56 focus:outline-none focus:border-gold-500">
                     <span class="text-gray-400 text-[11px] font-medium">Sortieren:</span>
                     <button type="button" onclick="sortLibraryMonsters('name')" class="px-2.5 py-1 rounded border border-forest-700 bg-forest-950 hover:bg-forest-900 text-gray-300 transition-colors flex items-center gap-1 font-medium" title="Alphabetisch sortieren">
                         <span>Name</span>
@@ -1186,6 +1205,7 @@
                         <span id="selectAllNodesIcon">✓</span>
                         <span id="selectAllNodesText">Alle auswählen</span>
                     </button>
+                    <button id="sendSelectedNodesToRecapBtn" onclick="sendSelectedNodesToRecap()" class="px-2.5 py-1.5 rounded-lg bg-gold-500/20 hover:bg-gold-500/30 border border-gold-500/40 text-gold-300 font-semibold text-xs transition-colors">Rückblick</button>
                     <button id="completeSelectedNodesBtn" class="px-2.5 py-1.5 rounded-lg bg-green-950/70 hover:bg-green-900 border border-green-700/60 text-green-300 font-semibold text-xs transition-colors">Ausgewählte abschließen</button>
                     <button id="deleteSelectedNodesBtn" class="px-2.5 py-1.5 rounded-lg bg-red-950/70 hover:bg-red-900 border border-red-700/60 text-red-300 font-semibold text-xs transition-colors">Ausgewählte löschen</button>
                     <div class="flex items-center gap-1.5 bg-forest-950/90 px-2.5 py-1 rounded-lg border border-forest-800" title="Farbe für ausgewählte Szenen zuweisen">
@@ -1227,6 +1247,47 @@
                     <div class="text-center py-10 text-gray-400 text-xs italic">⚔️ Klicke links auf eine Kreatur, um ihren vollständigen Statblock hier anzuzeigen.</div>
                 </div>
             </div>
+        </div>
+    </section>
+
+
+    <!-- TAB 8: PREISE -->
+    <section id="tab-preise" class="tab-content hidden space-y-6">
+        <div class="bg-forest-900/60 border border-forest-700/40 rounded-xl p-5 space-y-5">
+            <!-- Mitscrollender Sticky Header -->
+            <div class="sticky top-[116px] z-30 bg-[#0b1b16]/95 backdrop-blur-md -mx-5 -mt-5 px-5 pt-4 pb-3 rounded-t-xl border-b border-gold-500/20 shadow-md space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-cinzel text-xl font-bold text-gold-400">Magische Gegenstände & Preise</h2>
+                        <p class="text-xs text-gray-400">Sortiert nach Kategorien. Preise in Goldmünzen (GM), individuell anpassbar.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input id="priceSearchInput" type="text" oninput="onPriceSearch(this.value)" placeholder="Gegenstand suchen (DE / EN)..." class="bg-forest-950 text-xs rounded-lg px-3 py-1.5 border border-forest-700 text-gray-200 w-52 focus:outline-none focus:border-gold-500">
+                        <input id="priceMaxInput" type="number" min="0" oninput="onPriceMaxFilter(this.value)" placeholder="Max. Preis (GM)..." class="bg-forest-950 text-xs rounded-lg px-3 py-1.5 border border-forest-700 text-gray-200 w-36 focus:outline-none focus:border-gold-500" title="Zeigt nur Gegenstände bis zu diesem Preis">
+                        <select id="priceRarityFilter" onchange="onPriceRarityFilter(this.value)" class="bg-forest-950 text-gold-300 border border-forest-700 text-xs font-semibold rounded-lg px-3 py-1.5 focus:outline-none focus:border-gold-500">
+                            <option value="all">Alle Seltenheiten</option>
+                            <option value="Gewöhnlich">Gewöhnlich</option>
+                            <option value="Ungewöhnlich">Ungewöhnlich</option>
+                            <option value="Selten">Selten</option>
+                            <option value="Sehr Selten">Sehr Selten</option>
+                            <option value="Legendär">Legendär</option>
+                            <option value="Artefakt">Artefakt</option>
+                        </select>
+                        <button type="button" onclick="openPriceModalForEdit(null)" class="px-3.5 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-forest-950 font-semibold text-xs transition-colors shadow-md">+ Neuer Gegenstand</button>
+                    </div>
+                </div>
+                <!-- Kategorie-Sprungbuttons -->
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span class="text-[11px] text-gray-400 font-semibold mr-1">Kategorie:</span>
+                    <button type="button" onclick="jumpToPriceCategory('consumables')" class="px-2.5 py-1 rounded-md bg-forest-950 hover:bg-forest-800 border border-forest-700 hover:border-gold-500/50 text-xs text-gray-200 hover:text-gold-300 font-medium transition-colors">Verbrauchsgegenstände</button>
+                    <button type="button" onclick="jumpToPriceCategory('combat')" class="px-2.5 py-1 rounded-md bg-forest-950 hover:bg-forest-800 border border-forest-700 hover:border-gold-500/50 text-xs text-gray-200 hover:text-gold-300 font-medium transition-colors">Kampfgegenstände</button>
+                    <button type="button" onclick="jumpToPriceCategory('noncombat')" class="px-2.5 py-1 rounded-md bg-forest-950 hover:bg-forest-800 border border-forest-700 hover:border-gold-500/50 text-xs text-gray-200 hover:text-gold-300 font-medium transition-colors">Nichtkampf-Gegenstände</button>
+                    <button type="button" onclick="jumpToPriceCategory('summoning')" class="px-2.5 py-1 rounded-md bg-forest-950 hover:bg-forest-800 border border-forest-700 hover:border-gold-500/50 text-xs text-gray-200 hover:text-gold-300 font-medium transition-colors">Beschwörungsgegenstände</button>
+                    <button type="button" onclick="jumpToPriceCategory('gamechanging')" class="px-2.5 py-1 rounded-md bg-forest-950 hover:bg-forest-800 border border-forest-700 hover:border-gold-500/50 text-xs text-gray-200 hover:text-gold-300 font-medium transition-colors">Spielverändernde Gegenstände</button>
+                </div>
+            </div>
+
+            <div id="pricesContainer" class="space-y-8"></div>
         </div>
     </section>
 
@@ -1406,6 +1467,62 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             <button onclick="closeOrteConfirmModal()" class="px-4 py-2 bg-forest-800 text-gray-300 text-xs rounded-lg hover:bg-forest-700 transition">Abbrechen</button>
             <button id="locationConfirmBtn" onclick="executeOrteDelete()" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-bold text-xs rounded-lg shadow-md transition">Löschen</button>
         </div>
+    </div>
+</div>
+
+
+<!-- MODAL: PREIS-GEGENSTAND BEARBEITEN / ERSTELLEN -->
+<div id="priceModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-forest-900 border border-gold-500/40 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+        <div class="flex justify-between border-b border-gold-500/20 pb-3">
+            <h3 id="priceModalTitle" class="font-cinzel text-lg font-bold text-gold-400">Gegenstand bearbeiten</h3>
+            <button type="button" class="closePriceModalBtn text-gray-400 hover:text-white">✕</button>
+        </div>
+        <form id="priceForm" class="space-y-3">
+            <input type="hidden" id="priceIdInput">
+            <div>
+                <label class="block text-xs text-gray-300 mb-1">Deutscher Name</label>
+                <input id="priceNameDeInput" type="text" required class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2.5 text-gray-100" placeholder="z.B. Heiltrank">
+            </div>
+            <div>
+                <label class="block text-xs text-gray-300 mb-1">Englischer Name</label>
+                <input id="priceNameEnInput" type="text" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2.5 text-gray-100" placeholder="z.B. Potion of Healing">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">Preis (GM)</label>
+                    <input id="priceValueInput" type="text" required class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2.5 text-gray-100" placeholder="z.B. 50">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">Seltenheit</label>
+                    <select id="priceRarityInput" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2.5 text-gray-100">
+                        <option value="Gewöhnlich">Gewöhnlich</option>
+                        <option value="Ungewöhnlich">Ungewöhnlich</option>
+                        <option value="Selten">Selten</option>
+                        <option value="Sehr Selten">Sehr Selten</option>
+                        <option value="Legendär">Legendär</option>
+                        <option value="Artefakt">Artefakt</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs text-gray-300 mb-1">Kategorie</label>
+                <select id="priceCategoryInput" class="w-full bg-forest-950 border border-forest-700 text-xs rounded-lg p-2.5 text-gray-100">
+                    <option value="consumables">Verbrauchsgegenstände</option>
+                    <option value="combat">Kampfgegenstände</option>
+                    <option value="noncombat">Nichtkampf-Gegenstände</option>
+                    <option value="summoning">Beschwörungsgegenstände</option>
+                    <option value="gamechanging">Spielverändernde Gegenstände</option>
+                </select>
+            </div>
+            <div class="flex justify-between items-center pt-2">
+                <button type="button" id="deletePriceItemBtn" class="hidden px-3 py-2 bg-red-950/70 hover:bg-red-900 border border-red-700/60 text-red-300 text-xs rounded-lg font-semibold">Löschen</button>
+                <div class="flex space-x-2 ml-auto">
+                    <button type="button" class="closePriceModalBtn px-4 py-2 bg-forest-800 text-gray-300 text-xs rounded-lg">Abbrechen</button>
+                    <button type="submit" class="px-4 py-2 bg-gold-500 text-forest-950 font-bold text-xs rounded-lg">Speichern</button>
+                </div>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -2137,6 +2254,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         }
     };
 
+    const DEFAULT_PRICE_ITEMS = [{"id": "pr-1", "category": "consumables", "nameDe": "Zauberspruchrolle (Grad 0 / Zaubertrick)", "nameEn": "Spell Scroll Level 0", "price": "10", "rarity": "Gewöhnlich"}, {"id": "pr-2", "category": "consumables", "nameDe": "Munition +1 (pro Stück)", "nameEn": "Ammunition +1 (each)", "price": "25", "rarity": "Ungewöhnlich"}, {"id": "pr-3", "category": "consumables", "nameDe": "Heiltrank", "nameEn": "Potion of Healing", "price": "50", "rarity": "Gewöhnlich"}, {"id": "pr-4", "category": "consumables", "nameDe": "Quaals Federzeichen: Anker", "nameEn": "Quaal's Feather Token Anchor", "price": "50", "rarity": "Selten"}, {"id": "pr-5", "category": "consumables", "nameDe": "Zauberspruchrolle (Grad 1)", "nameEn": "Spell Scroll Level 1", "price": "60", "rarity": "Gewöhnlich"}, {"id": "pr-6", "category": "consumables", "nameDe": "Liebestrank", "nameEn": "Philter of Love", "price": "90", "rarity": "Ungewöhnlich"}, {"id": "pr-7", "category": "consumables", "nameDe": "Munition +2 (pro Stück)", "nameEn": "Ammunition +2 (ea)", "price": "100", "rarity": "Selten"}, {"id": "pr-8", "category": "consumables", "nameDe": "Gifttrank", "nameEn": "Potion of Poison", "price": "100", "rarity": "Ungewöhnlich"}, {"id": "pr-9", "category": "consumables", "nameDe": "Staub der Trockenheit (1 Kügelchen)", "nameEn": "Dust of Dryness (1 pellet)", "price": "120", "rarity": "Ungewöhnlich"}, {"id": "pr-10", "category": "consumables", "nameDe": "Elixier der Gesundheit", "nameEn": "Elixir of Health", "price": "120", "rarity": "Selten"}, {"id": "pr-11", "category": "consumables", "nameDe": "Keoghtoms Salbe (pro Dosis)", "nameEn": "Keoghtom's Ointment (Per dose)", "price": "120", "rarity": "Ungewöhnlich"}, {"id": "pr-12", "category": "consumables", "nameDe": "Zauberspruchrolle (Grad 2)", "nameEn": "Spell Scroll Level 2", "price": "120", "rarity": "Ungewöhnlich"}, {"id": "pr-13", "category": "consumables", "nameDe": "Trank des Feuerodems", "nameEn": "Potion of Fire Breath", "price": "150", "rarity": "Ungewöhnlich"}, {"id": "pr-14", "category": "consumables", "nameDe": "Trank der großen Heilung", "nameEn": "Potion of Greater Healing", "price": "150", "rarity": "Ungewöhnlich"}, {"id": "pr-15", "category": "consumables", "nameDe": "Trank des Kletterns", "nameEn": "Potion of Climbing", "price": "180", "rarity": "Gewöhnlich"}, {"id": "pr-16", "category": "consumables", "nameDe": "Trank des Heldenmuts", "nameEn": "Potion of Heroism", "price": "180", "rarity": "Selten"}, {"id": "pr-17", "category": "consumables", "nameDe": "Trank der Unsichtbarkeit", "nameEn": "Potion of Invisibility", "price": "180", "rarity": "Sehr Selten"}, {"id": "pr-18", "category": "consumables", "nameDe": "Trank des Gedankenlesens", "nameEn": "Potion of Mind Reading", "price": "180", "rarity": "Selten"}, {"id": "pr-19", "category": "consumables", "nameDe": "Trank der Wasseratmung", "nameEn": "Potion of Water Breathing", "price": "180", "rarity": "Ungewöhnlich"}, {"id": "pr-20", "category": "consumables", "nameDe": "Schriftrolle des Schutzes", "nameEn": "Scroll of Protection", "price": "180", "rarity": "Selten"}, {"id": "pr-21", "category": "consumables", "nameDe": "Nolzurs wundersame Pigmente", "nameEn": "Nolzur's Marvelous Pigments", "price": "200", "rarity": "Sehr Selten"}, {"id": "pr-22", "category": "consumables", "nameDe": "Trank der Tierfreundschaft", "nameEn": "Potion of Animal Friendship", "price": "200", "rarity": "Ungewöhnlich"}, {"id": "pr-23", "category": "consumables", "nameDe": "Zauberspruchrolle (Grad 3)", "nameEn": "Spell Scroll Level 3", "price": "200", "rarity": "Ungewöhnlich"}, {"id": "pr-24", "category": "consumables", "nameDe": "Quaals Federzeichen: Fächer", "nameEn": "Quaal's Feather Token Fan", "price": "250", "rarity": "Selten"}, {"id": "pr-25", "category": "consumables", "nameDe": "Quaals Federzeichen: Peitsche", "nameEn": "Quaal's Feather Token Whip", "price": "250", "rarity": "Selten"}, {"id": "pr-26", "category": "consumables", "nameDe": "Trank der Verkleinerung", "nameEn": "Potion of Diminution", "price": "270", "rarity": "Selten"}, {"id": "pr-27", "category": "consumables", "nameDe": "Trank des Wachstums", "nameEn": "Potion of Growth", "price": "270", "rarity": "Ungewöhnlich"}, {"id": "pr-28", "category": "consumables", "nameDe": "Staub des Verschwindens", "nameEn": "Dust of Disappearance", "price": "300", "rarity": "Ungewöhnlich"}, {"id": "pr-29", "category": "consumables", "nameDe": "Halskette der Feuerbälle (1 Perle)", "nameEn": "Necklace of Fireballs (One bead)", "price": "300", "rarity": "Selten"}, {"id": "pr-30", "category": "consumables", "nameDe": "Trank der Gasförmigkeit", "nameEn": "Potion of Gaseous Form", "price": "300", "rarity": "Selten"}, {"id": "pr-31", "category": "consumables", "nameDe": "Trank der Resistenz", "nameEn": "Potion of Resistance", "price": "300", "rarity": "Ungewöhnlich"}, {"id": "pr-32", "category": "consumables", "nameDe": "Universallösungsmittel", "nameEn": "Universal Solvent", "price": "300", "rarity": "Legendär"}, {"id": "pr-33", "category": "consumables", "nameDe": "Zauberspruchrolle (Grad 4)", "nameEn": "Spell Scroll Level 4", "price": "320", "rarity": "Selten"}, {"id": "pr-34", "category": "consumables", "nameDe": "Munition +3 (pro Stück)", "nameEn": "Ammunition +3 (ea)", "price": "400", "rarity": "Sehr Selten"}, {"id": "pr-35", "category": "consumables", "nameDe": "Trank der Geschwindigkeit", "nameEn": "Potion of Speed", "price": "400", "rarity": "Sehr Selten"}, {"id": "pr-36", "category": "consumables", "nameDe": "Herrscherkleber", "nameEn": "Sovereign Glue", "price": "400", "rarity": "Legendär"}, {"id": "pr-37", "category": "consumables", "nameDe": "Horn des Berstens", "nameEn": "Horn of Blasting", "price": "450", "rarity": "Selten"}, {"id": "pr-38", "category": "consumables", "nameDe": "Trank der überragenden Heilung", "nameEn": "Potion of Superior Healing", "price": "450", "rarity": "Sehr Selten"}, {"id": "pr-39", "category": "consumables", "nameDe": "Staub des Niesens und Würgens", "nameEn": "Dust of Sneezing and Choking", "price": "480", "rarity": "Ungewöhnlich"}, {"id": "pr-40", "category": "consumables", "nameDe": "Halskette der Feuerbälle (2 Perlen)", "nameEn": "Necklace of Fireballs (Two beads)", "price": "480", "rarity": "Selten"}, {"id": "pr-41", "category": "consumables", "nameDe": "Öl der Schlüpfrigkeit", "nameEn": "Oil of Slipperiness", "price": "480", "rarity": "Ungewöhnlich"}, {"id": "pr-42", "category": "consumables", "nameDe": "Trank des Fliegens", "nameEn": "Potion of Flying", "price": "500", "rarity": "Sehr Selten"}, {"id": "pr-43", "category": "consumables", "nameDe": "Pfeil des Tötens (pro Stück)", "nameEn": "Arrow of Slaying (ea)", "price": "600", "rarity": "Sehr Selten"}, {"id": "pr-44", "category": "consumables", "nameDe": "Zauberspruchrolle (Grad 5)", "nameEn": "Spell Scroll Level 5", "price": "640", "rarity": "Selten"}, {"id": "pr-45", "category": "consumables", "nameDe": "Perle der Kraft", "nameEn": "Bead of Force", "price": "960", "rarity": "Selten"}, {"id": "pr-46", "category": "consumables", "nameDe": "Elementaredelstein", "nameEn": "Elemental Gem", "price": "960", "rarity": "Ungewöhnlich"}, {"id": "pr-47", "category": "consumables", "nameDe": "Halskette der Feuerbälle (3 Perlen)", "nameEn": "Necklace of Fireballs (Three beads)", "price": "960", "rarity": "Selten"}, {"id": "pr-48", "category": "consumables", "nameDe": "Trank der Hellsicht", "nameEn": "Potion of Clairvoyance", "price": "960", "rarity": "Selten"}, {"id": "pr-49", "category": "consumables", "nameDe": "Trank der Vitalität", "nameEn": "Potion of Vitality", "price": "960", "rarity": "Sehr Selten"}, {"id": "pr-50", "category": "consumables", "nameDe": "Zauberspruchrolle (Grad 6)", "nameEn": "Spell Scroll Level 6", "price": "1280", "rarity": "Sehr Selten"}, {"id": "pr-51", "category": "consumables", "nameDe": "Trank der höchsten Heilung", "nameEn": "Potion of Supreme Healing", "price": "1350", "rarity": "Sehr Selten"}, {"id": "pr-52", "category": "consumables", "nameDe": "Glockenspiel des Öffnens", "nameEn": "Chime of Opening", "price": "1500", "rarity": "Selten"}, {"id": "pr-53", "category": "consumables", "nameDe": "Halskette der Feuerbälle (4 Perlen)", "nameEn": "Necklace of Fireballs (Four beads)", "price": "1600", "rarity": "Selten"}, {"id": "pr-54", "category": "consumables", "nameDe": "Öl der Körperlosigkeit", "nameEn": "Oil of Etherealness", "price": "1920", "rarity": "Selten"}, {"id": "pr-55", "category": "consumables", "nameDe": "Ioun-Stein der Absorption", "nameEn": "Ioun Stone Absorption", "price": "2400", "rarity": "Sehr Selten"}, {"id": "pr-56", "category": "consumables", "nameDe": "Zauberspruchrolle (Grad 7)", "nameEn": "Spell Scroll Level 7", "price": "2560", "rarity": "Sehr Selten"}, {"id": "pr-57", "category": "consumables", "nameDe": "Quaals Federzeichen: Vogel", "nameEn": "Quaal's Feather Token Bird", "price": "3000", "rarity": "Selten"}, {"id": "pr-58", "category": "consumables", "nameDe": "Quaals Federzeichen: Schwanenboot", "nameEn": "Quaal's Feather Token Swan Boat", "price": "3000", "rarity": "Selten"}, {"id": "pr-59", "category": "consumables", "nameDe": "Öl der Schärfe", "nameEn": "Oil of Sharpness", "price": "3200", "rarity": "Sehr Selten"}, {"id": "pr-60", "category": "consumables", "nameDe": "Halskette der Feuerbälle (5 Perlen)", "nameEn": "Necklace of Fireballs (Five beads)", "price": "3840", "rarity": "Selten"}, {"id": "pr-61", "category": "consumables", "nameDe": "Trank der Unverwundbarkeit", "nameEn": "Potion of Invulnerability", "price": "3840", "rarity": "Selten"}, {"id": "pr-62", "category": "consumables", "nameDe": "Edelstein der Helligkeit", "nameEn": "Gem of Brightness", "price": "5000", "rarity": "Ungewöhnlich"}, {"id": "pr-63", "category": "consumables", "nameDe": "Zauberspruchrolle (Grad 8)", "nameEn": "Spell Scroll Level 8", "price": "5120", "rarity": "Sehr Selten"}, {"id": "pr-64", "category": "consumables", "nameDe": "Illusionskartenspiel", "nameEn": "Deck of Illusions", "price": "6120", "rarity": "Ungewöhnlich"}, {"id": "pr-65", "category": "consumables", "nameDe": "Halskette der Feuerbälle (6 Perlen)", "nameEn": "Necklace of Fireballs (Six beads)", "price": "7680", "rarity": "Selten"}, {"id": "pr-66", "category": "consumables", "nameDe": "Zauberspruchrolle (Grad 9)", "nameEn": "Spell Scroll Level 9", "price": "10240", "rarity": "Legendär"}, {"id": "pr-67", "category": "consumables", "nameDe": "Ioun-Stein der großen Absorption", "nameEn": "Ioun Stone Greater Absorption", "price": "31000", "rarity": "Legendär"}, {"id": "pr-68", "category": "consumables", "nameDe": "Zepter der Absorption", "nameEn": "Rod of Absorption", "price": "50000", "rarity": "Sehr Selten"}, {"id": "pr-69", "category": "consumables", "nameDe": "Talisman des ultimativen Bösen", "nameEn": "Talisman of Ultimate Evil", "price": "61440", "rarity": "Legendär"}, {"id": "pr-70", "category": "consumables", "nameDe": "Talisman des reinen Guten", "nameEn": "Talisman of Pure Good", "price": "71680", "rarity": "Legendär"}, {"id": "pr-71", "category": "consumables", "nameDe": "Robe der nützlichen Dinge", "nameEn": "Robe of Useful Items", "price": "Items * 5", "rarity": "Ungewöhnlich"}, {"id": "pr-72", "category": "combat", "nameDe": "Bösartige Waffe", "nameEn": "Vicious Weapon", "price": "350", "rarity": "Selten"}, {"id": "pr-73", "category": "combat", "nameDe": "Adamantrüstung", "nameEn": "Adamantine Armor", "price": "500", "rarity": "Ungewöhnlich"}, {"id": "pr-74", "category": "combat", "nameDe": "Mithralrüstung", "nameEn": "Mithral Armor", "price": "800", "rarity": "Ungewöhnlich"}, {"id": "pr-75", "category": "combat", "nameDe": "Waffe +1", "nameEn": "+1 Weapon", "price": "1000", "rarity": "Ungewöhnlich"}, {"id": "pr-76", "category": "combat", "nameDe": "Schwert des Lebensraubs", "nameEn": "Sword of Life-Stealing", "price": "1000", "rarity": "Selten"}, {"id": "pr-77", "category": "combat", "nameDe": "Ioun-Stein des Schutzes", "nameEn": "Ioun Stone Protection", "price": "1200", "rarity": "Selten"}, {"id": "pr-78", "category": "combat", "nameDe": "Zauberstab des Kriegsmagiers +1", "nameEn": "Wand of the War Mage +1", "price": "1200", "rarity": "Ungewöhnlich"}, {"id": "pr-79", "category": "combat", "nameDe": "Armschienen des Bogenschießens", "nameEn": "Bracers of Archery", "price": "1500", "rarity": "Ungewöhnlich"}, {"id": "pr-80", "category": "combat", "nameDe": "Reif der Verwüstung", "nameEn": "Circlet of Blasting", "price": "1500", "rarity": "Ungewöhnlich"}, {"id": "pr-81", "category": "combat", "nameDe": "Wurfspeer des Blitzes", "nameEn": "Javelin of Lightning", "price": "1500", "rarity": "Ungewöhnlich"}, {"id": "pr-82", "category": "combat", "nameDe": "Gebetsperle - Zerschmettern", "nameEn": "Prayer Bead - Smiting", "price": "1500", "rarity": "Selten"}, {"id": "pr-83", "category": "combat", "nameDe": "Windfächer", "nameEn": "Wind Fan", "price": "1500", "rarity": "Ungewöhnlich"}, {"id": "pr-84", "category": "combat", "nameDe": "Schwert der Schärfe", "nameEn": "Sword of Sharpness", "price": "1700", "rarity": "Selten"}, {"id": "pr-85", "category": "combat", "nameDe": "Stab der Natter", "nameEn": "Staff of the Adder", "price": "1800", "rarity": "Ungewöhnlich"}, {"id": "pr-86", "category": "combat", "nameDe": "Tanzendes Schwert", "nameEn": "Dancing Sword", "price": "2000", "rarity": "Sehr Selten"}, {"id": "pr-87", "category": "combat", "nameDe": "Glanzvolle beschlagene Lederrüstung", "nameEn": "Glamoured Studded Leather", "price": "2000", "rarity": "Selten"}, {"id": "pr-88", "category": "combat", "nameDe": "Pfeifen der Kanalisation", "nameEn": "Pipes of the Sewers", "price": "2000", "rarity": "Ungewöhnlich"}, {"id": "pr-89", "category": "combat", "nameDe": "Gebetsperle - Segnen", "nameEn": "Prayer Bead - Bless", "price": "2000", "rarity": "Selten"}, {"id": "pr-90", "category": "combat", "nameDe": "Sattel des Kavaliers", "nameEn": "Saddle of the Cavalier", "price": "2000", "rarity": "Ungewöhnlich"}, {"id": "pr-91", "category": "combat", "nameDe": "Schwert der Verwundung", "nameEn": "Sword of Wounding", "price": "2000", "rarity": "Selten"}, {"id": "pr-92", "category": "combat", "nameDe": "Frostbrand", "nameEn": "Frost Brand", "price": "2200", "rarity": "Sehr Selten"}, {"id": "pr-93", "category": "combat", "nameDe": "Dolch des Gifts", "nameEn": "Dagger of Venom", "price": "2500", "rarity": "Selten"}, {"id": "pr-94", "category": "combat", "nameDe": "Handschuhe des Geschossfangens", "nameEn": "Gloves of Missile Snaring", "price": "3000", "rarity": "Ungewöhnlich"}, {"id": "pr-95", "category": "combat", "nameDe": "Ioun-Stein der Beweglichkeit", "nameEn": "Ioun Stone Agility", "price": "3000", "rarity": "Sehr Selten"}, {"id": "pr-96", "category": "combat", "nameDe": "Ioun-Stein der Standhaftigkeit", "nameEn": "Ioun Stone Fortitude", "price": "3000", "rarity": "Sehr Selten"}, {"id": "pr-97", "category": "combat", "nameDe": "Ioun-Stein der Einsicht", "nameEn": "Ioun Stone Insight", "price": "3000", "rarity": "Sehr Selten"}, {"id": "pr-98", "category": "combat", "nameDe": "Ioun-Stein des Intellekts", "nameEn": "Ioun Stone Intellect", "price": "3000", "rarity": "Sehr Selten"}, {"id": "pr-99", "category": "combat", "nameDe": "Ioun-Stein der Führungskraft", "nameEn": "Ioun Stone Leadership", "price": "3000", "rarity": "Sehr Selten"}, {"id": "pr-100", "category": "combat", "nameDe": "Ioun-Stein der Stärke", "nameEn": "Ioun Stone Strength", "price": "3000", "rarity": "Sehr Selten"}, {"id": "pr-101", "category": "combat", "nameDe": "Stab des Verdorrens", "nameEn": "Staff of Withering", "price": "3000", "rarity": "Selten"}, {"id": "pr-102", "category": "combat", "nameDe": "Umhang des Schutzes", "nameEn": "Cloak of Protection", "price": "3500", "rarity": "Ungewöhnlich"}, {"id": "pr-103", "category": "combat", "nameDe": "Schwurbogen", "nameEn": "Oathbow", "price": "3500", "rarity": "Sehr Selten"}, {"id": "pr-104", "category": "combat", "nameDe": "Schutzring", "nameEn": "Ring of Protection", "price": "3500", "rarity": "Selten"}, {"id": "pr-105", "category": "combat", "nameDe": "Waffe +2", "nameEn": "+2 Weapon", "price": "4000", "rarity": "Selten"}, {"id": "pr-106", "category": "combat", "nameDe": "Stiefel der Geschwindigkeit", "nameEn": "Boots of Speed", "price": "4000", "rarity": "Selten"}, {"id": "pr-107", "category": "combat", "nameDe": "Drachenschuppenpanzer", "nameEn": "Dragon Scale Mail", "price": "4000", "rarity": "Sehr Selten"}, {"id": "pr-108", "category": "combat", "nameDe": "Elfenkettenhemd", "nameEn": "Elven Chain", "price": "4000", "rarity": "Selten"}, {"id": "pr-109", "category": "combat", "nameDe": "Ioun-Stein der Regeneration", "nameEn": "Ioun Stone Regeneration", "price": "4000", "rarity": "Legendär"}, {"id": "pr-110", "category": "combat", "nameDe": "Eisenbänder von Bilarro", "nameEn": "Iron Bands of Bilarro", "price": "4000", "rarity": "Selten"}, {"id": "pr-111", "category": "combat", "nameDe": "Gebetsperle - Heilung", "nameEn": "Prayer Bead - Curing", "price": "4000", "rarity": "Selten"}, {"id": "pr-112", "category": "combat", "nameDe": "Seil der Verstrickung", "nameEn": "Rope of Entanglement", "price": "4000", "rarity": "Selten"}, {"id": "pr-113", "category": "combat", "nameDe": "Zauberstab der Feindesortung", "nameEn": "Wand of Enemy Detection", "price": "4000", "rarity": "Selten"}, {"id": "pr-114", "category": "combat", "nameDe": "Glücksstein", "nameEn": "Luckstone", "price": "4200", "rarity": "Ungewöhnlich"}, {"id": "pr-115", "category": "combat", "nameDe": "Zauberstab des Kriegsmagiers +2", "nameEn": "Wand of the War Mage +2", "price": "4800", "rarity": "Selten"}, {"id": "pr-116", "category": "combat", "nameDe": "Flammenzunge", "nameEn": "Flame Tongue", "price": "5000", "rarity": "Selten"}, {"id": "pr-117", "category": "combat", "nameDe": "Amulett der Wundschließung", "nameEn": "Periapt of Wound Closure", "price": "5000", "rarity": "Ungewöhnlich"}, {"id": "pr-118", "category": "combat", "nameDe": "Ring des Entkommens", "nameEn": "Ring of Evasion", "price": "5000", "rarity": "Selten"}, {"id": "pr-119", "category": "combat", "nameDe": "Ring des Widders", "nameEn": "Ring of the Ram", "price": "5000", "rarity": "Selten"}, {"id": "pr-120", "category": "combat", "nameDe": "Tentakelrute", "nameEn": "Tentacle Rod", "price": "5000", "rarity": "Selten"}, {"id": "pr-121", "category": "combat", "nameDe": "Belebter Schild", "nameEn": "Animated Shield", "price": "6000", "rarity": "Sehr Selten"}, {"id": "pr-122", "category": "combat", "nameDe": "Rüstung der Resistenz", "nameEn": "Armor of Resistance", "price": "6000", "rarity": "Selten"}, {"id": "pr-123", "category": "combat", "nameDe": "Pfeilfangender Schild", "nameEn": "Arrow-Catching Shield", "price": "6000", "rarity": "Selten"}, {"id": "pr-124", "category": "combat", "nameDe": "Gürtel der Zwergenart", "nameEn": "Belt of Dwarvenkind", "price": "6000", "rarity": "Selten"}, {"id": "pr-125", "category": "combat", "nameDe": "Armschienen der Verteidigung", "nameEn": "Bracers of Defense", "price": "6000", "rarity": "Selten"}, {"id": "pr-126", "category": "combat", "nameDe": "Ioun-Stein der Reserve", "nameEn": "Ioun Stone Reserve", "price": "6000", "rarity": "Selten"}, {"id": "pr-127", "category": "combat", "nameDe": "Perle der Macht", "nameEn": "Pearl of Power", "price": "6000", "rarity": "Ungewöhnlich"}, {"id": "pr-128", "category": "combat", "nameDe": "Pfeifen des Spuks", "nameEn": "Pipes of Haunting", "price": "6000", "rarity": "Ungewöhnlich"}, {"id": "pr-129", "category": "combat", "nameDe": "Ring der Resistenz", "nameEn": "Ring of Resistance", "price": "6000", "rarity": "Selten"}, {"id": "pr-130", "category": "combat", "nameDe": "Robe der schillernden Farben", "nameEn": "Robe of Scintillating Colors", "price": "6000", "rarity": "Sehr Selten"}, {"id": "pr-131", "category": "combat", "nameDe": "Krummsäbel der Geschwindigkeit", "nameEn": "Scimitar of Speed", "price": "6000", "rarity": "Sehr Selten"}, {"id": "pr-132", "category": "combat", "nameDe": "Schild der Geschossanziehung", "nameEn": "Shield of Missile Attraction", "price": "6000", "rarity": "Selten"}, {"id": "pr-133", "category": "combat", "nameDe": "Riesentöter", "nameEn": "Giant Slayer", "price": "7000", "rarity": "Selten"}, {"id": "pr-134", "category": "combat", "nameDe": "Streitkolben des Zerschmetterns", "nameEn": "Mace of Smiting", "price": "7000", "rarity": "Selten"}, {"id": "pr-135", "category": "combat", "nameDe": "Brosche der Abschirmung", "nameEn": "Brooch of Shielding", "price": "7500", "rarity": "Ungewöhnlich"}, {"id": "pr-136", "category": "combat", "nameDe": "Amulett der Gesundheit", "nameEn": "Amulet of Health", "price": "8000", "rarity": "Selten"}, {"id": "pr-137", "category": "combat", "nameDe": "Drachentöter", "nameEn": "Dragon Slayer", "price": "8000", "rarity": "Selten"}, {"id": "pr-138", "category": "combat", "nameDe": "Handschuhe der Ogerkraft", "nameEn": "Gauntlets of Ogre Power", "price": "8000", "rarity": "Ungewöhnlich"}, {"id": "pr-139", "category": "combat", "nameDe": "Stirnband der Intelligenz", "nameEn": "Headband of Intellect", "price": "8000", "rarity": "Ungewöhnlich"}, {"id": "pr-140", "category": "combat", "nameDe": "Streitkolben der Zerstörung", "nameEn": "Mace of Disruption", "price": "8000", "rarity": "Selten"}, {"id": "pr-141", "category": "combat", "nameDe": "Streitkolben des Schreckens", "nameEn": "Mace of Terror", "price": "8000", "rarity": "Selten"}, {"id": "pr-142", "category": "combat", "nameDe": "Neun-Leben-Stehler (Voll aufgeladen)", "nameEn": "Nine Lives Stealer (Fully Charged)", "price": "8000", "rarity": "Sehr Selten"}, {"id": "pr-143", "category": "combat", "nameDe": "Zauberstab der Magischen Geschosse", "nameEn": "Wand of Magic Missiles", "price": "8000", "rarity": "Ungewöhnlich"}, {"id": "pr-144", "category": "combat", "nameDe": "Zauberstab der Netze", "nameEn": "Wand of Web", "price": "8000", "rarity": "Ungewöhnlich"}, {"id": "pr-145", "category": "combat", "nameDe": "Stab des Donners und Blitzes", "nameEn": "Staff of Thunder and Lightning", "price": "10000", "rarity": "Sehr Selten"}, {"id": "pr-146", "category": "combat", "nameDe": "Zauberstab der Bindung", "nameEn": "Wand of Binding", "price": "10000", "rarity": "Selten"}, {"id": "pr-147", "category": "combat", "nameDe": "Zauberstab der Furcht", "nameEn": "Wand of Fear", "price": "10000", "rarity": "Selten"}, {"id": "pr-148", "category": "combat", "nameDe": "Ioun-Stein der Wachsamkeit", "nameEn": "Ioun Stone Awareness", "price": "12000", "rarity": "Selten"}, {"id": "pr-149", "category": "combat", "nameDe": "Zepter des Paktbewahrers +1", "nameEn": "Rod of the Pact Keeper +1", "price": "12000", "rarity": "Selten"}, {"id": "pr-150", "category": "combat", "nameDe": "Stab der Bezauberung", "nameEn": "Staff of Charming", "price": "12000", "rarity": "Selten"}, {"id": "pr-151", "category": "combat", "nameDe": "Sonnenklinge", "nameEn": "Sunblade", "price": "12000", "rarity": "Selten"}, {"id": "pr-152", "category": "combat", "nameDe": "Stab der Heilung", "nameEn": "Staff of Healing", "price": "13000", "rarity": "Selten"}, {"id": "pr-153", "category": "combat", "nameDe": "Ring der Sternschnuppen", "nameEn": "Ring of Shooting Stars", "price": "14000", "rarity": "Sehr Selten"}, {"id": "pr-154", "category": "combat", "nameDe": "Ioun-Stein der Meisterschaft", "nameEn": "Ioun Stone Mastery", "price": "15000", "rarity": "Legendär"}, {"id": "pr-155", "category": "combat", "nameDe": "Waffe +3", "nameEn": "+3 Weapon", "price": "16000", "rarity": "Sehr Selten"}, {"id": "pr-156", "category": "combat", "nameDe": "Hammer der Donnerkeile", "nameEn": "Hammer of Thunderbolts", "price": "16000", "rarity": "Legendär"}, {"id": "pr-157", "category": "combat", "nameDe": "Zepter des Paktbewahrers +2", "nameEn": "Rod of the Pact Keeper +2", "price": "16000", "rarity": "Selten"}, {"id": "pr-158", "category": "combat", "nameDe": "Stab des Feuers", "nameEn": "Staff of Fire", "price": "16000", "rarity": "Sehr Selten"}, {"id": "pr-159", "category": "combat", "nameDe": "Stab der schwärmenden Insekten", "nameEn": "Staff of Swarming Insects", "price": "16000", "rarity": "Selten"}, {"id": "pr-160", "category": "combat", "nameDe": "Zauberstab der Lähmung", "nameEn": "Wand of Paralysis", "price": "16000", "rarity": "Selten"}, {"id": "pr-161", "category": "combat", "nameDe": "Ring der Elementarbeherrschung (Feuer)", "nameEn": "Ring of Fire Elemental Command", "price": "17000", "rarity": "Legendär"}, {"id": "pr-162", "category": "combat", "nameDe": "Zwergenwerfer", "nameEn": "Dwarven Thrower", "price": "18000", "rarity": "Sehr Selten"}, {"id": "pr-163", "category": "combat", "nameDe": "Zauberstab des Kriegsmagiers +3", "nameEn": "Wand of the War Mage +3", "price": "19200", "rarity": "Sehr Selten"}, {"id": "pr-164", "category": "combat", "nameDe": "Ifrit-Kettenhemd", "nameEn": "Efreeti Chain", "price": "20000", "rarity": "Legendär"}, {"id": "pr-165", "category": "combat", "nameDe": "Ring der Bewegungsfreiheit", "nameEn": "Ring of Free Action", "price": "20000", "rarity": "Selten"}, {"id": "pr-166", "category": "combat", "nameDe": "Wächterschild", "nameEn": "Sentinel Shield", "price": "20000", "rarity": "Ungewöhnlich"}, {"id": "pr-167", "category": "combat", "nameDe": "Stab des Zuschlagens", "nameEn": "Staff of Striking", "price": "21000", "rarity": "Sehr Selten"}, {"id": "pr-168", "category": "combat", "nameDe": "Ring des Zauberspeicherns", "nameEn": "Ring of Spell Storing", "price": "24000", "rarity": "Selten"}, {"id": "pr-169", "category": "combat", "nameDe": "Vorpal-Schwert", "nameEn": "Vorpal Sword", "price": "24000", "rarity": "Legendär"}, {"id": "pr-170", "category": "combat", "nameDe": "Ring der Elementarbeherrschung (Wasser)", "nameEn": "Ring of Water Elemental Command", "price": "25000", "rarity": "Legendär"}, {"id": "pr-171", "category": "combat", "nameDe": "Zepter der Wachsamkeit", "nameEn": "Rod of Alertness", "price": "25000", "rarity": "Sehr Selten"}, {"id": "pr-172", "category": "combat", "nameDe": "Stab des Frosts", "nameEn": "Staff of Frost", "price": "26000", "rarity": "Sehr Selten"}, {"id": "pr-173", "category": "combat", "nameDe": "Instrument der Barden - Fochulan-Bandlore", "nameEn": "Instrument of the Bards - Fochulan Bandlore", "price": "26500", "rarity": "Ungewöhnlich"}, {"id": "pr-174", "category": "combat", "nameDe": "Instrument der Barden - Mac-Fuirmidh-Cister", "nameEn": "Instrument of the Bards - Mac-Fuirmidh Cittern", "price": "27000", "rarity": "Ungewöhnlich"}, {"id": "pr-175", "category": "combat", "nameDe": "Zepter der fürstlichen Macht", "nameEn": "Rod of Lordly Might", "price": "28000", "rarity": "Legendär"}, {"id": "pr-176", "category": "combat", "nameDe": "Zepter des Paktbewahrers +3", "nameEn": "Rod of the Pact Keeper +3", "price": "28000", "rarity": "Sehr Selten"}, {"id": "pr-177", "category": "combat", "nameDe": "Instrument der Barden - Doss-Laute", "nameEn": "Instrument of the Bards - Doss Lute", "price": "28500", "rarity": "Ungewöhnlich"}, {"id": "pr-178", "category": "combat", "nameDe": "Instrument der Barden - Canaith-Mandoline", "nameEn": "Instrument of the Bards - Canaith Mandolin", "price": "30000", "rarity": "Selten"}, {"id": "pr-179", "category": "combat", "nameDe": "Mantel der Zauberresistenz", "nameEn": "Mantle of Spell Resistance", "price": "30000", "rarity": "Selten"}, {"id": "pr-180", "category": "combat", "nameDe": "Ring der Zauberumkehrung", "nameEn": "Ring of Spell Turning", "price": "30000", "rarity": "Legendär"}, {"id": "pr-181", "category": "combat", "nameDe": "Gebetsperle - Gunst", "nameEn": "Prayer Bead - Favor", "price": "32000", "rarity": "Selten"}, {"id": "pr-182", "category": "combat", "nameDe": "Zauberstab der Feuerbälle", "nameEn": "Wand of Fireballs", "price": "32000", "rarity": "Selten"}, {"id": "pr-183", "category": "combat", "nameDe": "Zauberstab der Blitzschläge", "nameEn": "Wand of Lightning Bolts", "price": "32000", "rarity": "Selten"}, {"id": "pr-184", "category": "combat", "nameDe": "Zauberstab der Verwandlung", "nameEn": "Wand of Polymorph", "price": "32000", "rarity": "Sehr Selten"}, {"id": "pr-185", "category": "combat", "nameDe": "Instrument der Barden - Cli-Leier", "nameEn": "Instrument of the Bards - Cli Lyre", "price": "35000", "rarity": "Selten"}, {"id": "pr-186", "category": "combat", "nameDe": "Skarabäus des Schutzes", "nameEn": "Scarab of Protection", "price": "36000", "rarity": "Legendär"}, {"id": "pr-187", "category": "combat", "nameDe": "Schwert der Erwiderung", "nameEn": "Sword of Answering", "price": "36000", "rarity": "Legendär"}, {"id": "pr-188", "category": "combat", "nameDe": "Stab der Wälder", "nameEn": "Staff of the Woodlands", "price": "44000", "rarity": "Selten"}, {"id": "pr-189", "category": "combat", "nameDe": "Zauberschutzschild", "nameEn": "Spellguard Shield", "price": "50000", "rarity": "Sehr Selten"}, {"id": "pr-190", "category": "combat", "nameDe": "Umhang der Verschiebung", "nameEn": "Cloak of Displacement", "price": "60000", "rarity": "Selten"}, {"id": "pr-191", "category": "combat", "nameDe": "Robe der Sterne", "nameEn": "Robe of Stars", "price": "60000", "rarity": "Sehr Selten"}, {"id": "pr-192", "category": "combat", "nameDe": "Waffe der Warnung", "nameEn": "Weapon of Warning", "price": "60000", "rarity": "Ungewöhnlich"}, {"id": "pr-193", "category": "combat", "nameDe": "Gebetsperle - Windwandeln", "nameEn": "Prayer Bead - Wind Walking", "price": "96000", "rarity": "Selten"}, {"id": "pr-194", "category": "combat", "nameDe": "Instrument der Barden - Anstruth-Harfe", "nameEn": "Instrument of the Bards - Anstruth Harp", "price": "109000", "rarity": "Sehr Selten"}, {"id": "pr-195", "category": "combat", "nameDe": "Instrument der Barden - Ollamh-Harfe", "nameEn": "Instrument of the Bards - Ollamh Harp", "price": "125000", "rarity": "Legendär"}, {"id": "pr-196", "category": "combat", "nameDe": "Gebetsperle - Beschwörung", "nameEn": "Prayer Bead - Summons", "price": "128000", "rarity": "Selten"}, {"id": "pr-197", "category": "combat", "nameDe": "Heiliger Rächer", "nameEn": "Holy Avenger", "price": "165000", "rarity": "Legendär"}, {"id": "pr-198", "category": "noncombat", "nameDe": "Helm des Sprachenverstehens", "nameEn": "Helm of Comprehend Languages", "price": "500", "rarity": "Ungewöhnlich"}, {"id": "pr-199", "category": "noncombat", "nameDe": "Schwebekugel", "nameEn": "Driftglobe", "price": "750", "rarity": "Ungewöhnlich"}, {"id": "pr-200", "category": "noncombat", "nameDe": "Dreizack der Fischbeherrschung", "nameEn": "Trident of Fish Command", "price": "800", "rarity": "Ungewöhnlich"}, {"id": "pr-201", "category": "noncombat", "nameDe": "Kappe der Wasseratmung", "nameEn": "Cap of Water Breathing", "price": "1000", "rarity": "Ungewöhnlich"}, {"id": "pr-202", "category": "noncombat", "nameDe": "Immerqualmende Flasche", "nameEn": "Eversmoking Bottle", "price": "1000", "rarity": "Ungewöhnlich"}, {"id": "pr-203", "category": "noncombat", "nameDe": "Köcher von Ehlonna", "nameEn": "Quiver of Ehlonna", "price": "1000", "rarity": "Ungewöhnlich"}, {"id": "pr-204", "category": "noncombat", "nameDe": "Ioun-Stein der Nahrung", "nameEn": "Ioun Stone Sustenance", "price": "1000", "rarity": "Selten"}, {"id": "pr-205", "category": "noncombat", "nameDe": "Ring der Wärme", "nameEn": "Ring of Warmth", "price": "1000", "rarity": "Ungewöhnlich"}, {"id": "pr-206", "category": "noncombat", "nameDe": "Brille der Nacht", "nameEn": "Goggles of Night", "price": "1500", "rarity": "Ungewöhnlich"}, {"id": "pr-207", "category": "noncombat", "nameDe": "Hufeisen des Zephyrs", "nameEn": "Horseshoes of the Zephyr", "price": "1500", "rarity": "Sehr Selten"}, {"id": "pr-208", "category": "noncombat", "nameDe": "Rüstung des Seemanns", "nameEn": "Mariner's Armor", "price": "1500", "rarity": "Ungewöhnlich"}, {"id": "pr-209", "category": "noncombat", "nameDe": "Halskette der Anpassung", "nameEn": "Necklace of Adaption", "price": "1500", "rarity": "Ungewöhnlich"}, {"id": "pr-210", "category": "noncombat", "nameDe": "Ring des Wasserwandelns", "nameEn": "Ring of Water Walking", "price": "1500", "rarity": "Ungewöhnlich"}, {"id": "pr-211", "category": "noncombat", "nameDe": "Zauberstab der Magieentdeckung", "nameEn": "Wand of Magic Detection", "price": "1500", "rarity": "Ungewöhnlich"}, {"id": "pr-212", "category": "noncombat", "nameDe": "Zauberstab der Geheimnisse", "nameEn": "Wand of Secrets", "price": "1500", "rarity": "Ungewöhnlich"}, {"id": "pr-213", "category": "noncombat", "nameDe": "Handschuhe des Schwimmens und Kletterns", "nameEn": "Gloves of Swimming and Climbing", "price": "2000", "rarity": "Ungewöhnlich"}, {"id": "pr-214", "category": "noncombat", "nameDe": "Hewards nützlicher Tornister", "nameEn": "Heward's Handy Haversack", "price": "2000", "rarity": "Selten"}, {"id": "pr-215", "category": "noncombat", "nameDe": "Seil des Kletterns", "nameEn": "Rope of Climbing", "price": "2000", "rarity": "Ungewöhnlich"}, {"id": "pr-216", "category": "noncombat", "nameDe": "Ring des Federfalls", "nameEn": "Ring of Feather Falling", "price": "2000", "rarity": "Selten"}, {"id": "pr-217", "category": "noncombat", "nameDe": "Elfenstiefel", "nameEn": "Boots of Elvenkind", "price": "2500", "rarity": "Ungewöhnlich"}, {"id": "pr-218", "category": "noncombat", "nameDe": "Augen der Detailgenauigkeit", "nameEn": "Eyes of Minute Seeing", "price": "2500", "rarity": "Ungewöhnlich"}, {"id": "pr-219", "category": "noncombat", "nameDe": "Augen des Adlers", "nameEn": "Eyes of the Eagle", "price": "2500", "rarity": "Ungewöhnlich"}, {"id": "pr-220", "category": "noncombat", "nameDe": "Ring des Springens", "nameEn": "Ring of Jumping", "price": "2500", "rarity": "Ungewöhnlich"}, {"id": "pr-221", "category": "noncombat", "nameDe": "Dimensionsfesseln", "nameEn": "Dimensional Shackles", "price": "3000", "rarity": "Selten"}, {"id": "pr-222", "category": "noncombat", "nameDe": "Augen der Bezauberung", "nameEn": "Eyes of Charming", "price": "3000", "rarity": "Ungewöhnlich"}, {"id": "pr-223", "category": "noncombat", "nameDe": "Medaillon der Gedanken", "nameEn": "Medallion of Thoughts", "price": "3000", "rarity": "Ungewöhnlich"}, {"id": "pr-224", "category": "noncombat", "nameDe": "Ring des Schwimmens", "nameEn": "Ring of Swimming", "price": "3000", "rarity": "Ungewöhnlich"}, {"id": "pr-225", "category": "noncombat", "nameDe": "Nimmervoller Beutel", "nameEn": "Bag of Holding", "price": "4000", "rarity": "Ungewöhnlich"}, {"id": "pr-226", "category": "noncombat", "nameDe": "Stiefel der Levitation", "nameEn": "Boots of Levitation", "price": "4000", "rarity": "Selten"}, {"id": "pr-227", "category": "noncombat", "nameDe": "Ring des Tiereinflusses", "nameEn": "Ring of Animal Influence", "price": "4000", "rarity": "Selten"}, {"id": "pr-228", "category": "noncombat", "nameDe": "Stiefel des weiten Schrittes und Springens", "nameEn": "Boots of Striding and Springing", "price": "5000", "rarity": "Ungewöhnlich"}, {"id": "pr-229", "category": "noncombat", "nameDe": "Umhang der Arachnida", "nameEn": "Cloak of Arachnida", "price": "5000", "rarity": "Sehr Selten"}, {"id": "pr-230", "category": "noncombat", "nameDe": "Elfenumhang", "nameEn": "Cloak of Elvenkind", "price": "5000", "rarity": "Ungewöhnlich"}, {"id": "pr-231", "category": "noncombat", "nameDe": "Handschuhe der Diebeskunst", "nameEn": "Gloves of Thievery", "price": "5000", "rarity": "Ungewöhnlich"}, {"id": "pr-232", "category": "noncombat", "nameDe": "Hut der Verkleidung", "nameEn": "Hat of Disguise", "price": "5000", "rarity": "Ungewöhnlich"}, {"id": "pr-233", "category": "noncombat", "nameDe": "Hufeisen der Geschwindigkeit", "nameEn": "Horseshoes of Speed", "price": "5000", "rarity": "Selten"}, {"id": "pr-234", "category": "noncombat", "nameDe": "Unbewegliche Rute", "nameEn": "Immovable Rod", "price": "5000", "rarity": "Ungewöhnlich"}, {"id": "pr-235", "category": "noncombat", "nameDe": "Laterne der Enthüllung", "nameEn": "Lantern of Revealing", "price": "5000", "rarity": "Ungewöhnlich"}, {"id": "pr-236", "category": "noncombat", "nameDe": "Amulett der Gesundheit (Periapt)", "nameEn": "Periapt of Health", "price": "5000", "rarity": "Ungewöhnlich"}, {"id": "pr-237", "category": "noncombat", "nameDe": "Amulett der Giftimmunität", "nameEn": "Periapt of Proof Against Poison", "price": "5000", "rarity": "Selten"}, {"id": "pr-238", "category": "noncombat", "nameDe": "Pantoffeln des Spinnenkletterns", "nameEn": "Slippers of Spider Climbing", "price": "5000", "rarity": "Ungewöhnlich"}, {"id": "pr-239", "category": "noncombat", "nameDe": "Umhang der Fledermaus", "nameEn": "Cloak of the Bat", "price": "6000", "rarity": "Selten"}, {"id": "pr-240", "category": "noncombat", "nameDe": "Umhang des Mantarochens", "nameEn": "Cloak of the Manta Ray", "price": "6000", "rarity": "Ungewöhnlich"}, {"id": "pr-241", "category": "noncombat", "nameDe": "Ring des Röntgenblicks", "nameEn": "Ring of X-Ray Vision", "price": "6000", "rarity": "Selten"}, {"id": "pr-242", "category": "noncombat", "nameDe": "Umhang des Scharlatans", "nameEn": "Cape of the Mountebank", "price": "8000", "rarity": "Selten"}, {"id": "pr-243", "category": "noncombat", "nameDe": "Tragbares Loch", "nameEn": "Portable Hole", "price": "8000", "rarity": "Selten"}, {"id": "pr-244", "category": "noncombat", "nameDe": "Apparatur des Kwalish", "nameEn": "Apparatus of Kwalish", "price": "10000", "rarity": "Legendär"}, {"id": "pr-245", "category": "noncombat", "nameDe": "Stiefel der Winterlande", "nameEn": "Boots of the Winterlands", "price": "10000", "rarity": "Ungewöhnlich"}, {"id": "pr-246", "category": "noncombat", "nameDe": "Faltboot", "nameEn": "Folding Boat", "price": "10000", "rarity": "Selten"}, {"id": "pr-247", "category": "noncombat", "nameDe": "Ring der Unsichtbarkeit", "nameEn": "Ring of Invisibility", "price": "10000", "rarity": "Legendär"}, {"id": "pr-248", "category": "noncombat", "nameDe": "Helm der Telepathie", "nameEn": "Helm of Telepathy", "price": "12000", "rarity": "Ungewöhnlich"}, {"id": "pr-249", "category": "noncombat", "nameDe": "Würfel der Macht", "nameEn": "Cube of Force", "price": "16000", "rarity": "Selten"}, {"id": "pr-250", "category": "noncombat", "nameDe": "Ring der Gedankenabschirmung", "nameEn": "Ring of Mind Shielding", "price": "16000", "rarity": "Ungewöhnlich"}, {"id": "pr-251", "category": "noncombat", "nameDe": "Zepter der Herrschaft", "nameEn": "Rod of Rulership", "price": "16000", "rarity": "Selten"}, {"id": "pr-252", "category": "noncombat", "nameDe": "Spiegel des Lebensfangs", "nameEn": "Mirror of Life Trapping", "price": "18000", "rarity": "Sehr Selten"}, {"id": "pr-253", "category": "noncombat", "nameDe": "Amulett des Schutzes vor Entdeckung und Ortung", "nameEn": "Amulet of Proof Against Detection and Location", "price": "20000", "rarity": "Ungewöhnlich"}, {"id": "pr-254", "category": "noncombat", "nameDe": "Robe der Augen", "nameEn": "Robe of Eyes", "price": "30000", "rarity": "Selten"}, {"id": "pr-255", "category": "noncombat", "nameDe": "Edelstein des Sehens", "nameEn": "Gem of Seeing", "price": "32000", "rarity": "Selten"}, {"id": "pr-256", "category": "noncombat", "nameDe": "Plattenpanzer der Körperlosigkeit", "nameEn": "Plate Armor of Etherealness", "price": "48000", "rarity": "Legendär"}, {"id": "pr-257", "category": "summoning", "nameDe": "Elfenbeinziege (Mühsal)", "nameEn": "Ivory Goat (Travail)", "price": "400", "rarity": "Selten"}, {"id": "pr-258", "category": "summoning", "nameDe": "Goldener Löwe (pro Stück)", "nameEn": "Goldean Lion (ea)", "price": "600", "rarity": "Selten"}, {"id": "pr-259", "category": "summoning", "nameDe": "Elfenbeinziege (Reisen)", "nameEn": "Ivory Goat (Traveling)", "price": "1000", "rarity": "Selten"}, {"id": "pr-260", "category": "summoning", "nameDe": "Stab der Python", "nameEn": "Staff of the Python", "price": "2000", "rarity": "Ungewöhnlich"}, {"id": "pr-261", "category": "summoning", "nameDe": "Onyx-Hund", "nameEn": "Onyx Dog", "price": "3000", "rarity": "Selten"}, {"id": "pr-262", "category": "summoning", "nameDe": "Silberner Rabe", "nameEn": "Silver Raven", "price": "5000", "rarity": "Ungewöhnlich"}, {"id": "pr-263", "category": "summoning", "nameDe": "Silbernes Horn von Walhalla", "nameEn": "Silver Horn of Valhalla", "price": "5600", "rarity": "Selten"}, {"id": "pr-264", "category": "summoning", "nameDe": "Marmorelefant", "nameEn": "Marble Elephant", "price": "6000", "rarity": "Selten"}, {"id": "pr-265", "category": "summoning", "nameDe": "Schale der Wasser-Elementar-Beherrschung", "nameEn": "Bowl of Commanding Water Elementals", "price": "8000", "rarity": "Selten"}, {"id": "pr-266", "category": "summoning", "nameDe": "Kohlenbecken der Feuer-Elementar-Beherrschung", "nameEn": "Brazier of Commanding Fire Elementals", "price": "8000", "rarity": "Selten"}, {"id": "pr-267", "category": "summoning", "nameDe": "Räuchergefäß der Luft-Elementar-Beherrschung", "nameEn": "Censer of Controlling Air Elementals", "price": "8000", "rarity": "Selten"}, {"id": "pr-268", "category": "summoning", "nameDe": "Stein der Erd-Elementar-Beherrschung", "nameEn": "Stone of Controlling Earth Elementals", "price": "8000", "rarity": "Selten"}, {"id": "pr-269", "category": "summoning", "nameDe": "Messinghorn von Walhalla", "nameEn": "Brass Horn of Valhalla", "price": "8400", "rarity": "Selten"}, {"id": "pr-270", "category": "summoning", "nameDe": "Bronzehorn von Walhalla", "nameEn": "Bronze Horn of Valhalla", "price": "11200", "rarity": "Sehr Selten"}, {"id": "pr-271", "category": "summoning", "nameDe": "Eisenhorn von Walhalla", "nameEn": "Iron Horn of Valhalla", "price": "14000", "rarity": "Legendär"}, {"id": "pr-272", "category": "summoning", "nameDe": "Elfenbeinziege (Schrecken)", "nameEn": "Ivory Goat (Terror)", "price": "20000", "rarity": "Selten"}, {"id": "pr-273", "category": "gamechanging", "nameDe": "Rüstung +1", "nameEn": "+1 Armor", "price": "1500", "rarity": "Selten"}, {"id": "pr-274", "category": "gamechanging", "nameDe": "Schild +1", "nameEn": "+1 Shield", "price": "1500", "rarity": "Ungewöhnlich"}, {"id": "pr-275", "category": "gamechanging", "nameDe": "Verständigungssteine", "nameEn": "Sending Stones", "price": "2000", "rarity": "Ungewöhnlich"}, {"id": "pr-276", "category": "gamechanging", "nameDe": "Schwingen des Fliegens", "nameEn": "Wings of Flying", "price": "5000", "rarity": "Selten"}, {"id": "pr-277", "category": "gamechanging", "nameDe": "Alchemiekrug", "nameEn": "Alchemy Jug", "price": "6000", "rarity": "Ungewöhnlich"}, {"id": "pr-278", "category": "gamechanging", "nameDe": "Rüstung +2", "nameEn": "+2 Armor", "price": "6000", "rarity": "Sehr Selten"}, {"id": "pr-279", "category": "gamechanging", "nameDe": "Schild +2", "nameEn": "+2 Shield", "price": "6000", "rarity": "Selten"}, {"id": "pr-280", "category": "gamechanging", "nameDe": "Ebenholzfliege", "nameEn": "Ebony Fly", "price": "6000", "rarity": "Selten"}, {"id": "pr-281", "category": "gamechanging", "nameDe": "Bronzegreif", "nameEn": "Bronze Griffon", "price": "8000", "rarity": "Selten"}, {"id": "pr-282", "category": "gamechanging", "nameDe": "Fliegender Besen", "nameEn": "Broom of Flying", "price": "8000", "rarity": "Ungewöhnlich"}, {"id": "pr-283", "category": "gamechanging", "nameDe": "Serpentineule", "nameEn": "Serpentine Owl", "price": "8000", "rarity": "Selten"}, {"id": "pr-284", "category": "gamechanging", "nameDe": "Geflügelte Stiefel", "nameEn": "Winged Boots", "price": "8000", "rarity": "Ungewöhnlich"}, {"id": "pr-285", "category": "gamechanging", "nameDe": "Zwergenplatte", "nameEn": "Dwarven Plate", "price": "9000", "rarity": "Sehr Selten"}, {"id": "pr-286", "category": "gamechanging", "nameDe": "Trank der Langlebigkeit", "nameEn": "Potion of Longevity", "price": "9000", "rarity": "Sehr Selten"}, {"id": "pr-287", "category": "gamechanging", "nameDe": "Fliegender Teppich", "nameEn": "Carpet of Flying", "price": "12000", "rarity": "Sehr Selten"}, {"id": "pr-288", "category": "gamechanging", "nameDe": "Ring der Regeneration", "nameEn": "Ring of Regeneration", "price": "12000", "rarity": "Sehr Selten"}, {"id": "pr-289", "category": "gamechanging", "nameDe": "Sphäre der Vernichtung", "nameEn": "Sphere of Annihilation", "price": "15000", "rarity": "Legendär"}, {"id": "pr-290", "category": "gamechanging", "nameDe": "Rüstung der Unverwundbarkeit", "nameEn": "Armor of Invulnerability", "price": "18000", "rarity": "Legendär"}, {"id": "pr-291", "category": "gamechanging", "nameDe": "Talisman der Sphäre", "nameEn": "Talisman of the Sphere", "price": "20000", "rarity": "Legendär"}, {"id": "pr-292", "category": "gamechanging", "nameDe": "Rüstung +3", "nameEn": "+3 Armor", "price": "24000", "rarity": "Legendär"}, {"id": "pr-293", "category": "gamechanging", "nameDe": "Schild +3", "nameEn": "+3 Shield", "price": "24000", "rarity": "Sehr Selten"}, {"id": "pr-294", "category": "gamechanging", "nameDe": "Verteidiger", "nameEn": "Defender", "price": "24000", "rarity": "Legendär"}, {"id": "pr-295", "category": "gamechanging", "nameDe": "Ring der Elementarbeherrschung (Erde)", "nameEn": "Ring of Earth Elemental Command", "price": "31000", "rarity": "Legendär"}, {"id": "pr-296", "category": "gamechanging", "nameDe": "Robe des Erzmagiers", "nameEn": "Robe of the Archmagi", "price": "34000", "rarity": "Legendär"}, {"id": "pr-297", "category": "gamechanging", "nameDe": "Ring der Elementarbeherrschung (Luft)", "nameEn": "Ring of Air Elemental Command", "price": "35000", "rarity": "Legendär"}, {"id": "pr-298", "category": "gamechanging", "nameDe": "Würfeltor", "nameEn": "Cubic Gate", "price": "40000", "rarity": "Legendär"}, {"id": "pr-299", "category": "gamechanging", "nameDe": "Kristallkugel", "nameEn": "Crystal Ball", "price": "50000", "rarity": "Sehr Selten"}, {"id": "pr-300", "category": "gamechanging", "nameDe": "Helm der Teleportation", "nameEn": "Helm of Teleportation", "price": "64000", "rarity": "Selten"}, {"id": "pr-301", "category": "gamechanging", "nameDe": "Daerns Sofortfestung", "nameEn": "Daern's Instant Fortress", "price": "75000", "rarity": "Selten"}, {"id": "pr-302", "category": "gamechanging", "nameDe": "Ring der Telekinese", "nameEn": "Ring of Telekinesis", "price": "80000", "rarity": "Sehr Selten"}, {"id": "pr-303", "category": "gamechanging", "nameDe": "Umhang der Unsichtbarkeit", "nameEn": "Cloak of Invisibility", "price": "80000", "rarity": "Legendär"}, {"id": "pr-304", "category": "gamechanging", "nameDe": "Zepter der Sicherheit", "nameEn": "Rod of Security", "price": "90000", "rarity": "Sehr Selten"}, {"id": "pr-305", "category": "gamechanging", "nameDe": "Stab der Macht", "nameEn": "Staff of Power", "price": "95500", "rarity": "Sehr Selten"}, {"id": "pr-306", "category": "gamechanging", "nameDe": "Obsidianross", "nameEn": "Obsidian Steed", "price": "128000", "rarity": "Sehr Selten"}, {"id": "pr-307", "category": "gamechanging", "nameDe": "Karaffe des endlosen Wassers", "nameEn": "Decanter of Endless Water", "price": "135000", "rarity": "Ungewöhnlich"}, {"id": "pr-308", "category": "gamechanging", "nameDe": "Amulett der Ebenen", "nameEn": "Amulet of the Planes", "price": "160000", "rarity": "Sehr Selten"}];
+
     let state = {
         theme: 'dark',
         activeTab: 'auftakt',
@@ -2145,6 +2264,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         monsters: DEFAULT_MONSTERS,
         nodes: DEFAULT_NODES,
         locations: DEFAULT_LOCATIONS,
+        prices: DEFAULT_PRICE_ITEMS,
         sessionHook: '',
         xpBudget: 0,
         xpBudgetCalc: { groups: [{ players: 4, level: 5 }], active: true },
@@ -2397,6 +2517,20 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         };
     }
 
+    function normalizePriceItem(p) {
+        if (!p || typeof p !== 'object') return null;
+        const validCats = ['consumables', 'combat', 'noncombat', 'summoning', 'gamechanging'];
+        const validRarities = ['Gewöhnlich', 'Ungewöhnlich', 'Selten', 'Sehr Selten', 'Legendär', 'Artefakt'];
+        return {
+            id: p.id || 'pr-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+            category: validCats.includes(p.category) ? p.category : 'noncombat',
+            nameDe: p.nameDe || p.name || 'Gegenstand',
+            nameEn: p.nameEn || '',
+            price: p.price !== undefined && p.price !== null ? String(p.price) : '0',
+            rarity: validRarities.includes(p.rarity) ? p.rarity : 'Ungewöhnlich'
+        };
+    }
+
     function normalizeNode(node) {
         if (!node) return null;
         if (typeof node === 'string') {
@@ -2475,7 +2609,9 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
 
     function loadState() {
         try {
-            let saved = localStorage.getItem('sylvanus_codex_data_v35');
+            let saved = localStorage.getItem('sylvanus_codex_data_v37');
+            if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v36');
+            if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v35');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v34');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v33');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v32');
@@ -2509,6 +2645,11 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 }
                 if (Array.isArray(state.nodes)) {
                     state.nodes = state.nodes.map(normalizeNode).filter(Boolean);
+                }
+                if (Array.isArray(state.prices) && state.prices.length > 0) {
+                    state.prices = state.prices.map(normalizePriceItem).filter(Boolean);
+                } else {
+                    state.prices = JSON.parse(JSON.stringify(DEFAULT_PRICE_ITEMS));
                 }
                 if (Array.isArray(state.npcs)) {
                     state.npcs = state.npcs.map(normalizeNpc).filter(Boolean);
@@ -2566,6 +2707,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     function saveStateLocally() {
         try {
             const serialized = JSON.stringify(state);
+            try { localStorage.setItem('sylvanus_codex_data_v37', serialized); } catch (e) {}
+            try { localStorage.setItem('sylvanus_codex_data_v36', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v35', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v34', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v33', serialized); } catch (e) {}
@@ -2632,6 +2775,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 monsters: Array.isArray(state.monsters) ? state.monsters : [],
                 // 6. Knoten-Ablaufplan
                 nodes: Array.isArray(state.nodes) ? state.nodes : [],
+                // 8. Preise
+                prices: Array.isArray(state.prices) ? state.prices.map(normalizePriceItem).filter(Boolean) : DEFAULT_PRICE_ITEMS,
                 // 7. Initiative
                 combatants: Array.isArray(state.combatants) ? state.combatants.map(normalizeCombatant).filter(Boolean) : [],
                 activeId: state.activeId || (state.combatants && state.combatants[0] ? state.combatants[0].id : null)
@@ -2669,6 +2814,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         renderMonstersTab();
         renderNodesTab();
         renderInitiativeTab();
+        renderPricesTab();
         activateTab(state.activeTab || 'auftakt');
     }
 
@@ -2757,6 +2903,10 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     state.nodes = rawNodes.map(normalizeNode).filter(Boolean);
                 }
 
+                // 8. Preise
+                if (Array.isArray(imported.prices) && imported.prices.length > 0) {
+                    state.prices = imported.prices.map(normalizePriceItem).filter(Boolean);
+                }
                 // 7. Initiative
                 const rawCombatants = imported.combatants || imported.initiative || imported.tracker || imported.combat;
                 if (Array.isArray(rawCombatants)) {
@@ -2829,6 +2979,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             renderNodesTab();
         } else if (target === 'initiative') {
             renderInitiativeTab();
+        } else if (target === 'preise') {
+            renderPricesTab();
         }
         saveStateLocally();
     }
@@ -4797,6 +4949,63 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
 
     let librarySortState = { field: null, dir: 'asc' };
 
+    let selectedMonsterIds = new Set();
+    let monsterLibSearchQuery = '';
+
+    function onMonsterLibSearch(val) {
+        monsterLibSearchQuery = (val || '').toLowerCase().trim();
+        renderMonstersTab();
+    }
+
+    function toggleMonsterSelection(id, isChecked) {
+        if (isChecked) selectedMonsterIds.add(id);
+        else selectedMonsterIds.delete(id);
+        updateMonsterSelectionUI();
+    }
+
+    function updateMonsterSelectionUI() {
+        const count = selectedMonsterIds.size;
+        const txt = document.getElementById('selectAllMonstersText');
+        const icon = document.getElementById('selectAllMonstersIcon');
+        if (txt && icon) {
+            const total = state.monsters ? state.monsters.length : 0;
+            if (total > 0 && count === total) {
+                txt.textContent = 'Aufheben';
+                icon.textContent = '✕';
+            } else {
+                txt.textContent = count > 0 ? `${count} gewählt` : 'Auswahl';
+                icon.textContent = '✓';
+            }
+        }
+    }
+
+    function toggleSelectAllMonsters() {
+        if (!state.monsters || state.monsters.length === 0) return;
+        if (selectedMonsterIds.size === state.monsters.length) {
+            selectedMonsterIds.clear();
+        } else {
+            selectedMonsterIds = new Set(state.monsters.map(m => m.id));
+        }
+        renderMonstersTab();
+    }
+
+    function setSelectedMonstersColor(color) {
+        if (selectedMonsterIds.size === 0) {
+            showToast('Bitte wähle zuerst Monster per Checkbox aus, um eine Farbe zuzuweisen.', 'info');
+            return;
+        }
+        let count = 0;
+        state.monsters.forEach(m => {
+            if (selectedMonsterIds.has(m.id)) {
+                m.outlines = color ? [color] : [];
+                count++;
+            }
+        });
+        saveState();
+        renderMonstersTab();
+        showToast(`${count} Monster-Karte(n) Farbe zugewiesen.`, 'success');
+    }
+
     function sortLibraryMonsters(field) {
         if (librarySortState.field === field) {
             librarySortState.dir = librarySortState.dir === 'asc' ? 'desc' : 'asc';
@@ -4838,8 +5047,18 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         if (nameInd) nameInd.textContent = librarySortState.field === 'name' ? (librarySortState.dir === 'asc' ? '▲ (A-Z)' : '▼ (Z-A)') : '';
         if (xpInd) xpInd.textContent = librarySortState.field === 'xp' ? (librarySortState.dir === 'asc' ? '▲' : '▼') : '';
 
+        if (state.monsters) {
+            const validIds = new Set(state.monsters.map(m => m.id));
+            selectedMonsterIds.forEach(id => { if (!validIds.has(id)) selectedMonsterIds.delete(id); });
+        }
+        updateMonsterSelectionUI();
+
         state.monsters.forEach((m, index) => {
             const isLib = m.category === 'library';
+            if (isLib && monsterLibSearchQuery && !(m.name || '').toLowerCase().includes(monsterLibSearchQuery)) {
+                return;
+            }
+            const isSelected = selectedMonsterIds.has(m.id);
             const isExpanded = expandedMonsterIds.has(m.id);
             const borderStyles = getMonsterCardBorderStyle(m);
 
@@ -4856,6 +5075,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     <div class="flex justify-between items-start gap-2 cursor-pointer card-header-click" title="Klicken, um Statblock ${isExpanded ? 'einzuklappen' : 'anzuzeigen'}">
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
+                                <input type="checkbox" class="monster-select-chk rounded bg-forest-950 border-forest-600 text-gold-500 focus:ring-0 cursor-pointer w-4 h-4 flex-shrink-0" data-id="${m.id}" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleMonsterSelection('${m.id}', this.checked)">
                                 <h3 class="font-cinzel text-lg font-bold tracking-wide text-gray-200 truncate">${m.name}</h3>
                                 <span class="text-[10px] text-gray-400 bg-forest-950/70 border border-forest-800 px-2 py-0.5 rounded font-sans">${isExpanded ? '▲ Einklappen' : '▼ Details'}</span>
                             </div>
@@ -4919,6 +5139,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     <div class="flex justify-between items-start gap-2 cursor-pointer card-header-click" title="Klicken, um Statblock ${isExpanded ? 'einzuklappen' : 'anzuzeigen'}">
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
+                                <input type="checkbox" class="monster-select-chk rounded bg-forest-950 border-forest-600 text-gold-500 focus:ring-0 cursor-pointer w-4 h-4 flex-shrink-0" data-id="${m.id}" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleMonsterSelection('${m.id}', this.checked)">
                                 <h3 class="font-cinzel text-lg font-bold tracking-wide text-[#eacb67] truncate">${m.name}</h3>
                                 <span class="text-[10px] text-[#eacb67] bg-[#1a382d] border border-gold-500/30 px-2 py-0.5 rounded font-sans">${isExpanded ? '▲ Einklappen' : '▼ Details'}</span>
                             </div>
@@ -5369,6 +5590,29 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         renderNodesTab();
     }
 
+    function sendSelectedNodesToRecap() {
+        if (selectedNodeIds.size === 0) {
+            showToast('Keine Szenen ausgewählt.', 'info');
+            return;
+        }
+        const selectedNodes = (state.nodes || []).filter(n => selectedNodeIds.has(n.id));
+        if (selectedNodes.length === 0) return;
+        if (confirm(`Möchtest du die ${selectedNodes.length} ausgewählte(n) Szene(n) wirklich zum Rückblick hinzufügen?`)) {
+            if (!Array.isArray(state.recap)) state.recap = [];
+            let added = 0;
+            selectedNodes.forEach(n => {
+                const t = (n.title || '').trim();
+                if (t) {
+                    state.recap.push(t);
+                    added++;
+                }
+            });
+            saveState();
+            renderAuftaktTab();
+            showToast(`${added} Szene(n) zum Rückblick hinzugefügt!`, 'success');
+        }
+    }
+
     function completeSelectedNodes() {
         if (selectedNodeIds.size === 0) {
             showToast('Keine Szenen ausgewählt.', 'info');
@@ -5515,6 +5759,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     <div class="flex items-center gap-1.5">
                         <button class="add-to-recap-btn text-[11px] px-2 py-1 bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 rounded border border-gold-500/30 font-semibold transition-colors flex items-center gap-1" title="Titel zum Rückblick hinzufügen">+ Rückblick</button>
                         <button class="add-relax-btn text-[11px] px-2 py-1 bg-teal-950/70 hover:bg-teal-900/80 text-teal-300 rounded border border-teal-500/40 font-semibold transition-colors" title="RELAX-Karte danach einfügen">Relax</button>
+                        <button class="add-scene-after-btn text-[11px] px-2 py-1 bg-emerald-950/70 hover:bg-emerald-900/80 text-emerald-300 rounded border border-emerald-500/40 font-semibold transition-colors" title="Neue Szene direkt danach einfügen">+ Szene</button>
                     </div>
                     <div class="flex items-center gap-2">
                         <button class="edit-node text-xs text-gold-400 hover:text-gold-300 transition-colors">Bearbeiten</button>
@@ -5602,6 +5847,24 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 saveState();
                 renderNodesTab();
                 showToast('RELAX-Karte erstellt!', 'success');
+            };
+
+            card.querySelector('.add-scene-after-btn').onclick = (e) => {
+                e.stopPropagation();
+                const newScene = {
+                    id: 'n-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                    title: 'Neue Szene',
+                    status: 'planned',
+                    description: '',
+                    clues: '',
+                    color: null,
+                    outlines: [],
+                    isRelax: false
+                };
+                state.nodes.splice(index + 1, 0, newScene);
+                saveState();
+                renderNodesTab();
+                showToast('Neue Szene eingefügt!', 'success');
             };
 
             card.querySelector('.edit-node').onclick = () => openNodeModalForEdit(node);
@@ -5777,6 +6040,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
 
     function removeCombatant(id, e) {
         if (e) e.stopPropagation();
+        const target = state.combatants.find(c => c.id === id);
+        if (!confirm(`Möchtest du "${target ? target.name : 'diese Karte'}" wirklich aus der Initiative löschen?`)) return;
         trackDeletion('combatants', id);
         state.combatants = state.combatants.filter(c => c.id !== id);
         if (state.activeId === id) {
@@ -5870,7 +6135,24 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         }
     }
     function applyHeal(id) { const c = state.combatants.find(x => x.id === id); const v = parseInt(document.getElementById(`val-${id}`).value)||0; if(v>0){ c.hp = Math.min(c.maxHp, c.hp + v); c.history.unshift(`+${v}`); saveState(); renderInitiativeTab(); } }
-    function addTempHp(id) { const c = state.combatants.find(x => x.id === id); const v = parseInt(document.getElementById(`val-${id}`).value)||0; if(v>0){ c.tempHp = v; c.history.unshift(`+${v} Temp`); saveState(); renderInitiativeTab(); } }
+    function addTempHp(id) { const c = state.combatants.find(x => x.id === id); const v = parseInt(document.getElementById(`val-${id}`).value)||0; if(v>0 && c){ c.tempHp = v; c.history.unshift(`+${v} Temp`); saveState(); renderInitiativeTab(); } }
+    function removeTempHp(id) {
+        const c = state.combatants.find(x => x.id === id);
+        if (!c) return;
+        const valEl = document.getElementById(`val-${id}`);
+        const v = parseInt(valEl ? valEl.value : '', 10);
+        if (!isNaN(v) && v > 0) {
+            c.tempHp = Math.max(0, (c.tempHp || 0) - v);
+            c.history.unshift(`-${v} Temp`);
+        } else if ((c.tempHp || 0) > 0) {
+            c.history.unshift(`-${c.tempHp} Temp`);
+            c.tempHp = 0;
+        } else {
+            return;
+        }
+        saveState();
+        renderInitiativeTab();
+    }
     function toggleCondition(cid, condId) { const c = state.combatants.find(x => x.id === cid); if(!c) return; if(!c.conditions) c.conditions=[]; const idx = c.conditions.indexOf(condId); if(idx>-1) c.conditions.splice(idx,1); else c.conditions.push(condId); saveState(); renderInitiativeTab(); }
     function resetAllLogs() { state.combatants.forEach(c => c.history = []); saveState(); renderInitiativeTab(); }
     function handleImageUpload(id, input) {
@@ -6084,6 +6366,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                                     <button onclick="applyDamage('${c.id}')" class="btn-dmg">- Dmg</button>
                                     <button onclick="applyHeal('${c.id}')" class="btn-heal">+ Heal</button>
                                     <button onclick="addTempHp('${c.id}')" class="btn-temp">+ Temp</button>
+                                    <button onclick="removeTempHp('${c.id}')" class="btn-temp-remove" title="Temporäre TP entfernen">- Temp</button>
                                 </div>
                             </div>
                             <div class="history-container"><div class="history-header">VERLAUF</div><div class="history-box">${c.history.map(h=>`<div class="history-entry">${h}</div>`).join('')}</div></div>
@@ -6093,15 +6376,15 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     <!-- Vorteil, Nachteil (ER/SIE & ICH) & Konzentration -->
                     <div class="adv-disadv-container" onclick="event.stopPropagation()">
                         <div class="adv-top-row">
-                            <div class="adv-group vorteil-group">
-                                <span class="adv-label vorteil-label">Vorteil:</span>
-                                <button type="button" class="adv-btn adv-vorteil ${c.v_ersie ? 'is-active' : ''}" onclick="toggleCombatantAdv('${c.id}', 'v_ersie')">ER/SIE</button>
-                                <button type="button" class="adv-btn adv-vorteil ${c.v_ich ? 'is-active' : ''}" onclick="toggleCombatantAdv('${c.id}', 'v_ich')">ICH</button>
+                            <div class="adv-group">
+                                <span class="adv-label text-gold-300">SIE/ER:</span>
+                                <button type="button" class="adv-btn adv-vorteil ${c.v_ersie ? 'is-active' : ''}" onclick="toggleCombatantAdv('${c.id}', 'v_ersie')">Vorteil</button>
+                                <button type="button" class="adv-btn adv-nachteil ${c.n_ersie ? 'is-active' : ''}" onclick="toggleCombatantAdv('${c.id}', 'n_ersie')">Nachteil</button>
                             </div>
-                            <div class="adv-group nachteil-group">
-                                <span class="adv-label nachteil-label">Nachteil:</span>
-                                <button type="button" class="adv-btn adv-nachteil ${c.n_ersie ? 'is-active' : ''}" onclick="toggleCombatantAdv('${c.id}', 'n_ersie')">ER/SIE</button>
-                                <button type="button" class="adv-btn adv-nachteil ${c.n_ich ? 'is-active' : ''}" onclick="toggleCombatantAdv('${c.id}', 'n_ich')">ICH</button>
+                            <div class="adv-group">
+                                <span class="adv-label text-gold-300">ICH:</span>
+                                <button type="button" class="adv-btn adv-vorteil ${c.v_ich ? 'is-active' : ''}" onclick="toggleCombatantAdv('${c.id}', 'v_ich')">Vorteil</button>
+                                <button type="button" class="adv-btn adv-nachteil ${c.n_ich ? 'is-active' : ''}" onclick="toggleCombatantAdv('${c.id}', 'n_ich')">Nachteil</button>
                             </div>
                         </div>
                         <div class="concentration-row">
@@ -6765,7 +7048,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     // 1. Service Worker Registration
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=35.0', { updateViaCache: 'none' }).then((reg) => {
+            navigator.serviceWorker.register('./sw.js?v=37.0', { updateViaCache: 'none' }).then((reg) => {
                 console.log('[PWA] Service Worker aktiv mit Scope:', reg.scope);
                 reg.update();
             }).catch((err) => {
@@ -6787,7 +7070,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     if ('caches' in window) {
         caches.keys().then((keys) => {
             keys.forEach((key) => {
-                if (key !== 'sylvanus-codex-v35.0') {
+                if (key !== 'sylvanus-codex-v37.0') {
                     console.log('[PWA] Lösche veralteten Cache:', key);
                     caches.delete(key);
                 }
@@ -7094,6 +7377,9 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 .filter(Boolean)
                 .filter(s => !delSecrets.includes(s.id));
         }
+        if (Array.isArray(remote.prices) && remote.prices.length > 0) {
+            state.prices = remote.prices.map(normalizePriceItem).filter(Boolean);
+        }
         if (Array.isArray(remote.nodes)) {
             state.nodes = remote.nodes
                 .map(normalizeNode)
@@ -7264,6 +7550,248 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         }
     }, 10000);
 
+
+    // =========================================================================
+    // TAB 8: PREISE (MAGISCHE GEGENSTÄNDE & PREISLISTEN)
+    // =========================================================================
+    const PRICE_CATEGORIES = [
+        { id: 'consumables', title: 'Verbrauchsgegenstände', subtitle: 'Consumables' },
+        { id: 'combat', title: 'Kampfgegenstände', subtitle: 'Combat Items' },
+        { id: 'noncombat', title: 'Nichtkampf-Gegenstände', subtitle: 'Noncombat Items' },
+        { id: 'summoning', title: 'Beschwörungsgegenstände', subtitle: 'Summoning Items' },
+        { id: 'gamechanging', title: 'Spielverändernde Gegenstände', subtitle: 'Gamechanging Items' }
+    ];
+
+    const RARITY_BADGE_STYLES = {
+        'Gewöhnlich': 'bg-gray-800/80 text-gray-200 border-gray-600/60',
+        'Ungewöhnlich': 'bg-emerald-950/80 text-emerald-300 border-emerald-600/60',
+        'Selten': 'bg-sky-950/80 text-sky-300 border-sky-500/60',
+        'Sehr Selten': 'bg-purple-950/80 text-purple-300 border-purple-500/60',
+        'Legendär': 'bg-amber-950/80 text-amber-300 border-amber-500/70',
+        'Artefakt': 'bg-rose-950/80 text-rose-300 border-rose-500/70'
+    };
+
+    let priceSearchQuery = '';
+    let priceRarityFilterVal = 'all';
+    let priceMaxFilterVal = null;
+    let priceSortState = { field: null, dir: 'asc' };
+
+    const RARITY_SORT_ORDER = {
+        'Gewöhnlich': 1,
+        'Ungewöhnlich': 2,
+        'Selten': 3,
+        'Sehr Selten': 4,
+        'Legendär': 5,
+        'Artefakt': 6
+    };
+
+    function onPriceSearch(val) {
+        priceSearchQuery = (val || '').toLowerCase().trim();
+        renderPricesTab();
+    }
+
+    function onPriceRarityFilter(val) {
+        priceRarityFilterVal = val || 'all';
+        renderPricesTab();
+    }
+
+    function onPriceMaxFilter(val) {
+        const trimmed = String(val || '').trim();
+        if (trimmed === '') {
+            priceMaxFilterVal = null;
+        } else {
+            const num = parseFloat(trimmed);
+            priceMaxFilterVal = isNaN(num) ? null : num;
+        }
+        renderPricesTab();
+    }
+
+    function sortPricesBy(field) {
+        if (priceSortState.field === field) {
+            priceSortState.dir = priceSortState.dir === 'asc' ? 'desc' : 'asc';
+        } else {
+            priceSortState.field = field;
+            priceSortState.dir = 'asc';
+        }
+        renderPricesTab();
+    }
+
+    function jumpToPriceCategory(catId) {
+        const el = document.getElementById('price-cat-' + catId);
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            showToast('Kategorie ist aktuell durch den Filter ausgeblendet.', 'info');
+        }
+    }
+
+    function formatPriceDisplay(priceStr) {
+        const s = String(priceStr || '').trim();
+        if (!s) return '0 GM';
+        if (/^\d+$/.test(s)) {
+            return parseInt(s, 10).toLocaleString('de-DE') + ' GM';
+        }
+        return s;
+    }
+
+    function renderPricesTab() {
+        const container = document.getElementById('pricesContainer');
+        if (!container) return;
+
+        if (!Array.isArray(state.prices) || state.prices.length === 0) {
+            state.prices = JSON.parse(JSON.stringify(DEFAULT_PRICE_ITEMS));
+        }
+
+        const filtered = state.prices.filter(item => {
+            if (priceRarityFilterVal !== 'all' && item.rarity !== priceRarityFilterVal) return false;
+            if (priceMaxFilterVal !== null) {
+                const rawPrice = String(item.price || '').trim();
+                if (!/^\d+(\.\d+)?$/.test(rawPrice)) return false;
+                if (parseFloat(rawPrice) > priceMaxFilterVal) return false;
+            }
+            if (priceSearchQuery) {
+                const de = (item.nameDe || '').toLowerCase();
+                const en = (item.nameEn || '').toLowerCase();
+                if (!de.includes(priceSearchQuery) && !en.includes(priceSearchQuery)) return false;
+            }
+            return true;
+        });
+
+        const getSortInd = (f) => priceSortState.field === f ? (priceSortState.dir === 'asc' ? ' ▲' : ' ▼') : '';
+
+        let html = '';
+        PRICE_CATEGORIES.forEach(cat => {
+            const items = filtered.filter(i => i.category === cat.id);
+            if (items.length === 0) return;
+
+            if (priceSortState.field) {
+                items.sort((a, b) => {
+                    let cmp = 0;
+                    if (priceSortState.field === 'name') {
+                        cmp = (a.nameDe || '').localeCompare(b.nameDe || '', 'de');
+                    } else if (priceSortState.field === 'price') {
+                        const pa = /^\d+(\.\d+)?$/.test(String(a.price || '').trim()) ? parseFloat(a.price) : Number.MAX_SAFE_INTEGER;
+                        const pb = /^\d+(\.\d+)?$/.test(String(b.price || '').trim()) ? parseFloat(b.price) : Number.MAX_SAFE_INTEGER;
+                        cmp = pa - pb;
+                    } else if (priceSortState.field === 'rarity') {
+                        const ra = RARITY_SORT_ORDER[a.rarity] || 99;
+                        const rb = RARITY_SORT_ORDER[b.rarity] || 99;
+                        cmp = ra - rb;
+                    }
+                    return priceSortState.dir === 'asc' ? cmp : -cmp;
+                });
+            }
+
+            const rowsHtml = items.map(item => {
+                const badgeClass = RARITY_BADGE_STYLES[item.rarity] || RARITY_BADGE_STYLES['Ungewöhnlich'];
+                return `
+                    <tr class="border-b border-forest-800/50 hover:bg-forest-900/50 transition-colors">
+                        <td class="py-2.5 px-3">
+                            <div class="text-xs font-semibold text-gray-100">${escapeHTML(item.nameDe)}</div>
+                            ${item.nameEn ? `<div class="text-[11px] text-gray-400">${escapeHTML(item.nameEn)}</div>` : ''}
+                        </td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                            <span class="text-xs font-bold text-gold-300">${escapeHTML(formatPriceDisplay(item.price))}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${badgeClass}">${escapeHTML(item.rarity)}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                            <button type="button" onclick="openPriceModalForEdit('${item.id}')" title="Bearbeiten" class="p-1.5 text-gold-400 hover:text-gold-300 hover:bg-forest-800/60 rounded transition">
+                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            html += `
+                <div id="price-cat-${cat.id}" class="scroll-mt-[230px] space-y-2">
+                    <div class="flex items-baseline justify-between border-b border-gold-500/30 pb-1.5">
+                        <h3 class="font-cinzel text-lg font-bold text-gold-400">${cat.title} <span class="text-xs font-sans font-normal text-gray-400 ml-1">(${cat.subtitle})</span></h3>
+                        <span class="text-[11px] text-gray-400 font-medium">${items.length} Einträge</span>
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-forest-800/80 bg-forest-950/50 shadow-inner">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-forest-800 text-[10px] uppercase tracking-wider text-gray-400 bg-forest-950/90">
+                                    <th onclick="sortPricesBy('name')" class="py-2 px-3 cursor-pointer hover:text-gold-300 select-none transition-colors" title="Nach Namen sortieren">Gegenstand${getSortInd('name')}</th>
+                                    <th onclick="sortPricesBy('price')" class="py-2 px-3 text-right cursor-pointer hover:text-gold-300 select-none transition-colors" title="Nach Preis sortieren">Preis${getSortInd('price')}</th>
+                                    <th onclick="sortPricesBy('rarity')" class="py-2 px-3 text-center cursor-pointer hover:text-gold-300 select-none transition-colors" title="Nach Seltenheit sortieren">Seltenheit${getSortInd('rarity')}</th>
+                                    <th class="py-2 px-3 text-right">Aktion</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        });
+
+        if (!html) {
+            html = `<div class="text-center py-10 text-gray-400 text-xs italic">Keine Gegenstände für diese Filterauswahl gefunden.</div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function openPriceModalForEdit(id = null) {
+        const item = id ? (state.prices || []).find(p => p.id === id) : null;
+        document.getElementById('priceModalTitle').textContent = item ? 'Gegenstand bearbeiten' : 'Neuer Gegenstand';
+        document.getElementById('priceIdInput').value = item ? item.id : '';
+        document.getElementById('priceNameDeInput').value = item ? item.nameDe : '';
+        document.getElementById('priceNameEnInput').value = item ? (item.nameEn || '') : '';
+        document.getElementById('priceValueInput').value = item ? item.price : '';
+        document.getElementById('priceRarityInput').value = item ? item.rarity : 'Ungewöhnlich';
+        document.getElementById('priceCategoryInput').value = item ? item.category : 'consumables';
+
+        const delBtn = document.getElementById('deletePriceItemBtn');
+        if (delBtn) {
+            if (item) {
+                delBtn.classList.remove('hidden');
+                delBtn.onclick = () => {
+                    if (confirm(`"${item.nameDe}" wirklich aus der Preisliste löschen?`)) {
+                        state.prices = state.prices.filter(p => p.id !== item.id);
+                        saveState();
+                        document.getElementById('priceModal').classList.add('hidden');
+                        renderPricesTab();
+                        showToast('Gegenstand gelöscht.', 'info');
+                    }
+                };
+            } else {
+                delBtn.classList.add('hidden');
+                delBtn.onclick = null;
+            }
+        }
+        document.getElementById('priceModal').classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.closePriceModalBtn').forEach(b => b.onclick = () => document.getElementById('priceModal').classList.add('hidden'));
+
+    document.getElementById('priceForm').onsubmit = (e) => {
+        e.preventDefault();
+        const id = document.getElementById('priceIdInput').value;
+        const itemObj = normalizePriceItem({
+            id: id || ('pr-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
+            nameDe: document.getElementById('priceNameDeInput').value.trim(),
+            nameEn: document.getElementById('priceNameEnInput').value.trim(),
+            price: document.getElementById('priceValueInput').value.trim(),
+            rarity: document.getElementById('priceRarityInput').value,
+            category: document.getElementById('priceCategoryInput').value
+        });
+        if (!Array.isArray(state.prices)) state.prices = [];
+        if (id) {
+            const idx = state.prices.findIndex(p => p.id === id);
+            if (idx !== -1) state.prices[idx] = itemObj;
+            else state.prices.unshift(itemObj);
+        } else {
+            state.prices.unshift(itemObj);
+        }
+        saveState();
+        document.getElementById('priceModal').classList.add('hidden');
+        renderPricesTab();
+        showToast('Gegenstand gespeichert!', 'success');
+    };
+
     window.onload = function() {
         userHasMadeEdits = false;
         syncRuntime.hasPendingUpload = false;
@@ -7290,6 +7818,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         renderMonstersTab();
         renderNodesTab();
         renderInitiativeTab();
+        renderPricesTab();
 
         loadSyncConfig();
         userHasMadeEdits = false;
