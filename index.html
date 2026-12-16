@@ -13,7 +13,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <meta name="theme-color" content="#0b1814">
 
-    <title>Sylvanus Spielleiter-Codex v38 (PWA)</title>
+    <title>Sylvanus Spielleiter-Codex v40 (PWA)</title>
 
     <!-- Google Fonts: Cinzel for Headings & Inter for Body -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -269,6 +269,28 @@
         .history-header { font-size: 0.62rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; }
         .history-box { background: var(--bg-input); border-radius: 6px; padding: 4px 6px; height: 42px; max-height: 42px; overflow-y: auto; font-size: 0.7rem; color: var(--text-muted); border: 1px solid var(--border-subtle); }
         .history-entry { margin-bottom: 2px; white-space: nowrap; }
+
+        .res-imm-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
+        .res-imm-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 3px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700;
+            background: var(--bg-input); border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #94a3b8; opacity: 0.45; cursor: pointer; transition: all 0.2s ease;
+        }
+        .res-imm-btn:hover { opacity: 0.8; }
+        .res-imm-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .res-btn .res-imm-dot { background: #0ea5e9; }
+        .imm-btn .res-imm-dot { background: #9333ea; }
+        .res-btn.is-active {
+            opacity: 1; background: rgba(14, 165, 233, 0.22) !important;
+            border-color: #38bdf8 !important; color: #e0f2fe !important;
+            box-shadow: 0 0 10px rgba(14, 165, 233, 0.45);
+        }
+        .imm-btn.is-active {
+            opacity: 1; background: rgba(147, 51, 234, 0.24) !important;
+            border-color: #c084fc !important; color: #f3e8ff !important;
+            box-shadow: 0 0 10px rgba(147, 51, 234, 0.45);
+        }
 
         .conditions-section { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 220px; }
         .conditions-header { font-size: 0.62rem; font-weight: 800; color: var(--text-muted); letter-spacing: 0.8px; /* text-transform: uppercase removed for lowercase support */ }
@@ -758,7 +780,7 @@
             </div>
             <div>
                 <h1 class="font-cinzel text-lg sm:text-xl font-bold tracking-wider text-gold-400">Sylvanus</h1>
-                <p class="text-[10px] text-gray-300 dark:text-forest-300 font-medium tracking-widest">Spielleiter-Codex <span class="text-gold-400 font-bold">v38</span></p>
+                <p class="text-[10px] text-gray-300 dark:text-forest-300 font-medium tracking-widest">Spielleiter-Codex <span class="text-gold-400 font-bold">v40</span></p>
             </div>
         </div>
 
@@ -1344,6 +1366,12 @@
                 <div>
                     <label class="block text-gold-400 font-semibold mb-1">Supabase Anon Key (Public API Key)</label>
                     <input id="syncInputSupabaseKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full bg-[#071310] border border-forest-700 rounded-lg p-2.5 text-gray-100 focus:outline-none focus:border-gold-500 font-mono">
+                </div>
+
+                <div>
+                    <label class="block text-gold-400 font-semibold mb-1">Supabase Storage Bucket (für Bilder)</label>
+                    <input id="syncInputStorageBucket" type="text" placeholder="monster-images" class="w-full bg-[#071310] border border-forest-700 rounded-lg p-2.5 text-gray-100 focus:outline-none focus:border-gold-500 font-mono">
+                    <p class="text-[11px] text-gray-400 mt-1">Name deines Storage Buckets in Supabase (Standard: monster-images).</p>
                 </div>
             </div>
 
@@ -2636,13 +2664,22 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             concentration: Boolean(c.concentration),
             initColor: (typeof c.initColor === 'string' && c.initColor) ? c.initColor : null,
             enabled: c.enabled !== false,
-            imageId: (typeof c.imageId === 'string' && c.imageId) ? c.imageId : null
+            imageId: (typeof c.imageId === 'string' && c.imageId) ? c.imageId : null,
+            hasResistance: c.hasResistance !== undefined ? Boolean(c.hasResistance) : hasMonsterDefenseValue(monsterData && monsterData.resistances),
+            hasImmunity: c.hasImmunity !== undefined ? Boolean(c.hasImmunity) : hasMonsterDefenseValue(monsterData && monsterData.immunities)
         };
+    }
+
+    function hasMonsterDefenseValue(val) {
+        if (!val || typeof val !== 'string') return false;
+        const clean = val.trim().toLowerCase();
+        return clean !== '' && clean !== 'keine' && clean !== '-' && clean !== '—' && clean !== 'none';
     }
 
     function loadState() {
         try {
-            let saved = localStorage.getItem('sylvanus_codex_data_v38');
+            let saved = localStorage.getItem('sylvanus_codex_data_v40');
+            if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v38');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v37');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v36');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v35');
@@ -2741,6 +2778,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     function saveStateLocally() {
         try {
             const serialized = JSON.stringify(state);
+            try { localStorage.setItem('sylvanus_codex_data_v40', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v38', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v37', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v36', serialized); } catch (e) {}
@@ -2854,6 +2892,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             await migrateLegacyCombatantImagesToIDB();
             renderMonstersTab();
             renderInitiativeTab();
+            syncPendingLocalImagesToStorage();
+            syncMissingImagesFromStorage();
         });
         renderPricesTab();
         activateTab(state.activeTab || 'auftakt');
@@ -6087,7 +6127,9 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             id, name, init: Number(init), hp: Number(maxHp), maxHp: Number(maxHp), tempHp: 0,
             img: '', imageId: imageId || null, conditions: [], history: ['Erstellt'], monsterData: fullMonsterData,
             v_ersie: false, v_ich: false, n_ersie: false, n_ich: false, concentration: false,
-            initColor: null, enabled: true
+            initColor: null, enabled: true,
+            hasResistance: hasMonsterDefenseValue(fullMonsterData && fullMonsterData.resistances),
+            hasImmunity: hasMonsterDefenseValue(fullMonsterData && fullMonsterData.immunities)
         });
         sortCombatants(); state.activeId = id; saveState(); renderInitiativeTab();
     }
@@ -6390,13 +6432,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                                 <div id="hp-bar-${c.id}" class="h-full rounded-full transition-all duration-300" style="width: ${hpPct}%; background-color: ${hpBarColor};"></div>
                             </div>
                             <input type="text" class="name-input" value="${c.name}" oninput="updateName('${c.id}', this.value)" onclick="event.stopPropagation()"/>
-                            ${(c.monsterData && (c.monsterData.resistances || c.monsterData.immunities || c.monsterData.vulnerabilities)) ? `
-                                <div class="flex flex-wrap gap-1 mt-1 text-[9px]">
-                                    ${c.monsterData.resistances ? `<span class="px-1.5 py-0.5 rounded bg-sky-950/80 text-sky-300 border border-sky-600/50 font-medium" title="Resistenzen: ${c.monsterData.resistances}">Res: ${c.monsterData.resistances}</span>` : ''}
-                                    ${c.monsterData.immunities ? `<span class="px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-300 border border-purple-500/50 font-bold" title="Immunitäten: ${c.monsterData.immunities}">Imm: ${c.monsterData.immunities}</span>` : ''}
-                                    ${c.monsterData.vulnerabilities ? `<span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-bold" title="Anfälligkeiten: ${c.monsterData.vulnerabilities}">Anf: ${c.monsterData.vulnerabilities}</span>` : ''}
-                                </div>
-                            ` : ''}
+
                         </div>
                         <div class="hp-section" onclick="event.stopPropagation()">
                             <div class="hp-stats">
@@ -6413,6 +6449,16 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                                 </div>
                             </div>
                             <div class="history-container"><div class="history-header">VERLAUF</div><div class="history-box">${c.history.map(h=>`<div class="history-entry">${h}</div>`).join('')}</div></div>
+                            <div class="res-imm-row">
+                                <button type="button" class="res-imm-btn res-btn ${c.hasResistance ? 'is-active' : ''}" onclick="toggleCombatantAdv('${c.id}', 'hasResistance')" title="Resistenz an/aus">
+                                    <span class="res-imm-dot"></span>
+                                    <span>Resistenz</span>
+                                </button>
+                                <button type="button" class="res-imm-btn imm-btn ${c.hasImmunity ? 'is-active' : ''}" onclick="toggleCombatantAdv('${c.id}', 'hasImmunity')" title="Immunität an/aus">
+                                    <span class="res-imm-dot"></span>
+                                    <span>Immunität</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -7091,7 +7137,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     // 1. Service Worker Registration
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=38.0', { updateViaCache: 'none' }).then((reg) => {
+            navigator.serviceWorker.register('./sw.js?v=40.0', { updateViaCache: 'none' }).then((reg) => {
                 console.log('[PWA] Service Worker aktiv mit Scope:', reg.scope);
                 reg.update();
             }).catch((err) => {
@@ -7113,7 +7159,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     if ('caches' in window) {
         caches.keys().then((keys) => {
             keys.forEach((key) => {
-                if (key !== 'sylvanus-codex-v38.0') {
+                if (key !== 'sylvanus-codex-v40.0') {
                     console.log('[PWA] Lösche veralteten Cache:', key);
                     caches.delete(key);
                 }
@@ -7228,9 +7274,172 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         return inMonsters || inCombatants;
     }
 
+
+    // =========================================================================
+    // SUPABASE STORAGE BUCKET BILD-SYNCHRONISATION (LAZY SYNC)
+    // =========================================================================
+    function getPendingImageUploads() {
+        try {
+            const raw = localStorage.getItem('sylvanus_pending_image_uploads');
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+    }
+
+    function setPendingImageUploads(arr) {
+        try {
+            localStorage.setItem('sylvanus_pending_image_uploads', JSON.stringify(arr || []));
+        } catch (e) {}
+    }
+
+    function queuePendingImageUpload(imageId) {
+        if (!imageId) return;
+        const arr = getPendingImageUploads();
+        if (!arr.includes(imageId)) {
+            arr.push(imageId);
+            setPendingImageUploads(arr);
+        }
+    }
+
+    function dataUrlToBlob(dataUrl) {
+        const parts = dataUrl.split(',');
+        const mime = parts[0].match(/:(.*?);/)[1];
+        const bstr = atob(parts[1]);
+        let n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        while (n--) u8arr[n] = bstr.charCodeAt(n);
+        return new Blob([u8arr], { type: mime });
+    }
+
+    function blobToDataUrl(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(blob);
+        });
+    }
+
+    async function uploadImageToSupabaseStorage(imageId, dataUrl) {
+        if (!imageId || !dataUrl) return false;
+        if (!syncConfig.enabled || !syncConfig.supabaseUrl || !syncConfig.supabaseKey || !syncConfig.campaignId || !navigator.onLine) {
+            queuePendingImageUpload(imageId);
+            return false;
+        }
+        const bucket = syncConfig.storageBucket || 'monster-images';
+        const objectPath = `${encodeURIComponent(syncConfig.campaignId)}/${encodeURIComponent(imageId)}.jpg`;
+        const endpoint = `${syncConfig.supabaseUrl}/storage/v1/object/${bucket}/${objectPath}`;
+        try {
+            const blob = dataUrlToBlob(dataUrl);
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'apikey': syncConfig.supabaseKey,
+                    'Authorization': `Bearer ${syncConfig.supabaseKey}`,
+                    'Content-Type': 'image/jpeg',
+                    'x-upsert': 'true'
+                },
+                body: blob
+            });
+            if (!res.ok) {
+                console.warn('[Storage] Bild-Upload fehlgeschlagen:', res.status, await res.text());
+                queuePendingImageUpload(imageId);
+                return false;
+            }
+            const pending = getPendingImageUploads().filter(id => id !== imageId);
+            setPendingImageUploads(pending);
+            return true;
+        } catch (err) {
+            console.warn('[Storage] Bild-Upload Netzwerkfehler:', err);
+            queuePendingImageUpload(imageId);
+            return false;
+        }
+    }
+
+    async function deleteImageFromSupabaseStorage(imageId) {
+        if (!imageId || !syncConfig.enabled || !syncConfig.supabaseUrl || !syncConfig.supabaseKey || !syncConfig.campaignId || !navigator.onLine) return;
+        const bucket = syncConfig.storageBucket || 'monster-images';
+        const objectPath = `${encodeURIComponent(syncConfig.campaignId)}/${encodeURIComponent(imageId)}.jpg`;
+        const endpoint = `${syncConfig.supabaseUrl}/storage/v1/object/${bucket}/${objectPath}`;
+        try {
+            await fetch(endpoint, {
+                method: 'DELETE',
+                headers: {
+                    'apikey': syncConfig.supabaseKey,
+                    'Authorization': `Bearer ${syncConfig.supabaseKey}`
+                }
+            });
+        } catch (e) {}
+    }
+
+    async function syncPendingLocalImagesToStorage() {
+        if (!syncConfig.enabled || !syncConfig.supabaseUrl || !syncConfig.supabaseKey || !syncConfig.campaignId || !navigator.onLine) return;
+        const pending = getPendingImageUploads();
+        if (pending.length === 0) return;
+        for (const imgId of pending) {
+            const dataUrl = imageCache.get(imgId);
+            if (dataUrl) {
+                await uploadImageToSupabaseStorage(imgId, dataUrl);
+            } else {
+                const rest = getPendingImageUploads().filter(id => id !== imgId);
+                setPendingImageUploads(rest);
+            }
+        }
+    }
+
+    let isSyncingMissingImages = false;
+    async function syncMissingImagesFromStorage() {
+        if (isSyncingMissingImages) return;
+        if (!syncConfig.enabled || !syncConfig.supabaseUrl || !syncConfig.supabaseKey || !syncConfig.campaignId || !navigator.onLine) return;
+
+        const neededIds = new Set();
+        (state.monsters || []).forEach(m => { if (m && m.imageId && !imageCache.has(m.imageId)) neededIds.add(m.imageId); });
+        (state.combatants || []).forEach(c => { if (c && c.imageId && !imageCache.has(c.imageId)) neededIds.add(c.imageId); });
+
+        if (neededIds.size === 0) return;
+
+        isSyncingMissingImages = true;
+        const bucket = syncConfig.storageBucket || 'monster-images';
+        let loadedCount = 0;
+
+        try {
+            for (const imageId of neededIds) {
+                const objectPath = `${encodeURIComponent(syncConfig.campaignId)}/${encodeURIComponent(imageId)}.jpg`;
+                const publicUrl = `${syncConfig.supabaseUrl}/storage/v1/object/public/${bucket}/${objectPath}`;
+                try {
+                    let res = await fetch(publicUrl);
+                    if (!res.ok) {
+                        const authUrl = `${syncConfig.supabaseUrl}/storage/v1/object/authenticated/${bucket}/${objectPath}`;
+                        res = await fetch(authUrl, {
+                            headers: {
+                                'apikey': syncConfig.supabaseKey,
+                                'Authorization': `Bearer ${syncConfig.supabaseKey}`
+                            }
+                        });
+                    }
+                    if (res.ok) {
+                        const blob = await res.blob();
+                        const dataUrl = await blobToDataUrl(blob);
+                        await idbPutImage(imageId, dataUrl);
+                        loadedCount++;
+                    }
+                } catch (e) {
+                    console.warn('[Storage] Fehler beim Laden von Bild', imageId, e);
+                }
+            }
+        } finally {
+            isSyncingMissingImages = false;
+            if (loadedCount > 0) {
+                renderMonstersTab();
+                renderInitiativeTab();
+            }
+        }
+    }
+
     function cleanupUnusedImage(imageId) {
         if (imageId && !isImageReferenced(imageId)) {
             idbDeleteImage(imageId);
+            deleteImageFromSupabaseStorage(imageId);
         }
     }
 
@@ -7422,6 +7631,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
 
         const newImgId = 'img-' + Date.now() + '-' + Math.floor(Math.random() * 10000);
         await idbPutImage(newImgId, jpegDataUrl);
+        uploadImageToSupabaseStorage(newImgId, jpegDataUrl);
 
         if (cropState.targetType === 'monster') {
             const m = (state.monsters || []).find(x => x.id === cropState.targetId);
@@ -7486,6 +7696,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         supabaseUrl: '',
         supabaseKey: '',
         campaignId: '',
+        storageBucket: 'monster-images',
         deviceId: 'dev_' + Math.random().toString(36).substring(2, 9),
         lastSyncTime: null,
         lastSyncedVersion: 0,
@@ -7573,6 +7784,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         document.getElementById('syncInputCampaignId').value = syncConfig.campaignId || '';
         document.getElementById('syncInputSupabaseUrl').value = syncConfig.supabaseUrl || '';
         document.getElementById('syncInputSupabaseKey').value = syncConfig.supabaseKey || '';
+        const bktEl = document.getElementById('syncInputStorageBucket');
+        if (bktEl) bktEl.value = syncConfig.storageBucket || 'monster-images';
         updateSyncUI();
         document.getElementById('syncModal').classList.remove('hidden');
     }
@@ -7593,9 +7806,12 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
 
         if (url.endsWith('/')) url = url.slice(0, -1);
 
+        const bucketEl = document.getElementById('syncInputStorageBucket');
+        const bucketName = (bucketEl && bucketEl.value.trim()) ? bucketEl.value.trim() : 'monster-images';
         syncConfig.campaignId = camp;
         syncConfig.supabaseUrl = url;
         syncConfig.supabaseKey = key;
+        syncConfig.storageBucket = bucketName;
         syncConfig.enabled = true;
         syncConfig.lastSyncedVersion = 0;
         syncConfig.lastSyncTime = null;
@@ -7806,6 +8022,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     syncConfig.lastSyncTime = remoteEntry.updated_at;
                     syncRuntime.lastError = null;
                     saveSyncConfig();
+                    syncMissingImagesFromStorage();
                     showToast('☁️ Aktueller Stand aus der Cloud übernommen!', 'success');
                 } else if (isManual) {
                     showToast('✓ Bereits auf dem neuesten Stand!', 'info');
@@ -7826,6 +8043,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             syncRuntime.lastError = null;
             saveSyncConfig();
 
+            syncPendingLocalImagesToStorage();
+            syncMissingImagesFromStorage();
             if (isManual) {
                 showToast('Änderungen erfolgreich in die Cloud übertragen!', 'success');
             }
