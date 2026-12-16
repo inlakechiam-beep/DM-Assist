@@ -1,10 +1,10 @@
 // Sylvanus Spielleiter-Codex - Service Worker (PWA Offline Support)
-const CACHE_NAME = 'sylvanus-codex-v39.0';
+const CACHE_NAME = 'sylvanus-codex-v40.0';
 
 const STATIC_ASSETS = [
     './',
     './index.html',
-    './DM-assist_39.html',
+    './DM-assist_40.html',
     './manifest.webmanifest',
     './icons/icon-192.png',
     './icons/icon-512.png',
@@ -70,7 +70,7 @@ self.addEventListener('fetch', (event) => {
                 }
                 return networkResponse;
             }).catch(() => {
-                return caches.match(request).then((cached) => cached || caches.match('./DM-assist_39.html') || caches.match('./index.html') || caches.match('./'));
+                return caches.match(request).then((cached) => cached || caches.match('./DM-assist_40.html') || caches.match('./index.html') || caches.match('./'));
             })
         );
         return;
