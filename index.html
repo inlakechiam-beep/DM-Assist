@@ -13,7 +13,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <meta name="theme-color" content="#0b1814">
 
-    <title>Sylvanus Spielleiter-Codex v40 (PWA)</title>
+    <title>Sylvanus Spielleiter-Codex v41 (PWA)</title>
 
     <!-- Google Fonts: Cinzel for Headings & Inter for Body -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -780,7 +780,7 @@
             </div>
             <div>
                 <h1 class="font-cinzel text-lg sm:text-xl font-bold tracking-wider text-gold-400">Sylvanus</h1>
-                <p class="text-[10px] text-gray-300 dark:text-forest-300 font-medium tracking-widest">Spielleiter-Codex <span class="text-gold-400 font-bold">v40</span></p>
+                <p class="text-[10px] text-gray-300 dark:text-forest-300 font-medium tracking-widest">Spielleiter-Codex <span class="text-gold-400 font-bold">v41</span></p>
             </div>
         </div>
 
@@ -1217,10 +1217,14 @@
     <!-- TAB 6: KNOTEN-ABENTEUER-ABLAUFPLAN -->
     <section id="tab-knoten" class="tab-content hidden space-y-6">
         <div class="bg-forest-900/60 border border-forest-700/40 rounded-xl p-5 space-y-4">
-            <div class="sticky top-[116px] z-30 bg-[#0b1b16]/95 backdrop-blur-md -mx-5 -mt-5 px-5 pt-4 pb-3 rounded-t-xl flex flex-wrap items-center justify-between gap-3 border-b border-gold-500/20 shadow-md">
-                <div>
-                    <h2 class="font-cinzel text-xl font-bold text-gold-400">Ablaufplan (Drag & Drop)</h2>
-                    <p class="text-xs text-gray-400">Wähle Szenen per Checkbox aus oder ordne sie per Farbrahmen Gruppen zu.</p>
+            <div class="sticky top-[116px] z-30 bg-[#0b1b16]/95 backdrop-blur-md -mx-5 -mt-5 px-5 pt-4 pb-3 rounded-t-xl space-y-2.5 border-b border-gold-500/20 shadow-md">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="font-cinzel text-xl font-bold text-gold-400 mr-1">Ablaufplan</h2>
+                        <button type="button" onclick="addNodeSubTab()" class="w-7 h-7 rounded-lg bg-forest-950 hover:bg-forest-800 border border-gold-500/40 text-gold-400 hover:text-gold-300 font-bold text-sm flex items-center justify-center transition-colors shadow-sm" title="Neuen Ablaufplan-Tab hinzufügen">+</button>
+                        <div id="nodeSubTabsContainer" class="flex flex-wrap items-center gap-1.5"></div>
+                    </div>
+                    <button type="button" id="deleteActiveNodeSubTabBtn" onclick="deleteActiveNodeSubTab()" class="hidden px-2.5 py-1 rounded-lg bg-red-950/70 hover:bg-red-900 border border-red-700/60 text-red-300 font-semibold text-xs transition-colors" title="Diesen alternativen Tab löschen">Tab löschen</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button id="selectAllNodesBtn" class="px-2.5 py-1.5 rounded-lg bg-forest-950 hover:bg-forest-900 border border-forest-700 hover:border-gold-500/50 text-gray-300 hover:text-gold-400 text-xs font-medium transition-colors flex items-center gap-1.5">
@@ -1240,8 +1244,6 @@
                         <button type="button" onclick="setSelectedNodesColor('#ef4444')" class="w-4 h-4 rounded-full border border-red-400/80 bg-red-500 hover:scale-110 transition-transform" title="Rot zuweisen"></button>
                         <button type="button" onclick="setSelectedNodesColor('#a855f7')" class="w-4 h-4 rounded-full border border-purple-400/80 bg-purple-500 hover:scale-110 transition-transform" title="Lila zuweisen"></button>
                     </div>
-                    <button id="clearAllNodesBtn" class="px-3 py-1.5 rounded-lg bg-red-950/70 hover:bg-red-900 border border-red-700/60 text-red-300 font-semibold text-xs transition-colors">Alle Löschen</button>
-                    <button id="addNodeBtn" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-forest-950 font-semibold text-xs transition-colors">+ Szene hinzufügen</button>
                 </div>
             </div>
             <div id="nodesGraphContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4 min-h-[300px]" ondragover="event.preventDefault(); event.currentTarget.classList.add('drag-over')" ondragenter="event.preventDefault(); event.currentTarget.classList.add('drag-over')" ondragleave="event.currentTarget.classList.remove('drag-over')" ondrop="dropNodeContainer(event)"></div>
@@ -2322,6 +2324,9 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         npcs: DEFAULT_NPCS,
         monsters: DEFAULT_MONSTERS,
         nodes: DEFAULT_NODES,
+        mainNodeTabName: 'Session',
+        nodeSubTabs: [],
+        activeNodeSubTabId: 'main',
         locations: DEFAULT_LOCATIONS,
         prices: DEFAULT_PRICE_ITEMS,
         sessionHook: '',
@@ -2591,6 +2596,15 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         };
     }
 
+    function normalizeNodeSubTab(t) {
+        if (!t || typeof t !== 'object') return null;
+        return {
+            id: t.id || 'subtab-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+            name: (t.name && String(t.name).trim()) ? String(t.name).trim() : 'Neuer Tab',
+            nodes: Array.isArray(t.nodes) ? t.nodes.map(normalizeNode).filter(Boolean) : []
+        };
+    }
+
     function normalizeNode(node) {
         if (!node) return null;
         if (typeof node === 'string') {
@@ -2678,7 +2692,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
 
     function loadState() {
         try {
-            let saved = localStorage.getItem('sylvanus_codex_data_v40');
+            let saved = localStorage.getItem('sylvanus_codex_data_v41');
+            if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v40');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v38');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v37');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v36');
@@ -2716,6 +2731,17 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 }
                 if (Array.isArray(state.nodes)) {
                     state.nodes = state.nodes.map(normalizeNode).filter(Boolean);
+                }
+                if (!state.mainNodeTabName || typeof state.mainNodeTabName !== 'string') {
+                    state.mainNodeTabName = 'Session';
+                }
+                if (Array.isArray(state.nodeSubTabs)) {
+                    state.nodeSubTabs = state.nodeSubTabs.map(normalizeNodeSubTab).filter(Boolean);
+                } else {
+                    state.nodeSubTabs = [];
+                }
+                if (!state.activeNodeSubTabId || (state.activeNodeSubTabId !== 'main' && !state.nodeSubTabs.some(t => t.id === state.activeNodeSubTabId))) {
+                    state.activeNodeSubTabId = 'main';
                 }
                 if (Array.isArray(state.prices) && state.prices.length > 0) {
                     state.prices = state.prices.map(normalizePriceItem).filter(Boolean);
@@ -2778,6 +2804,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     function saveStateLocally() {
         try {
             const serialized = JSON.stringify(state);
+            try { localStorage.setItem('sylvanus_codex_data_v41', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v40', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v38', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v37', serialized); } catch (e) {}
@@ -2848,6 +2875,9 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 monsters: Array.isArray(state.monsters) ? state.monsters : [],
                 // 6. Knoten-Ablaufplan
                 nodes: Array.isArray(state.nodes) ? state.nodes : [],
+                mainNodeTabName: state.mainNodeTabName || 'Session',
+                nodeSubTabs: Array.isArray(state.nodeSubTabs) ? state.nodeSubTabs : [],
+                activeNodeSubTabId: state.activeNodeSubTabId || 'main',
                 // 8. Preise
                 prices: Array.isArray(state.prices) ? state.prices.map(normalizePriceItem).filter(Boolean) : DEFAULT_PRICE_ITEMS,
                 // 7. Initiative
@@ -2982,6 +3012,15 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 const rawNodes = imported.nodes || imported.knoten || imported.scenes || imported.szenen;
                 if (Array.isArray(rawNodes)) {
                     state.nodes = rawNodes.map(normalizeNode).filter(Boolean);
+                }
+                if (imported.mainNodeTabName && typeof imported.mainNodeTabName === 'string') {
+                    state.mainNodeTabName = imported.mainNodeTabName;
+                }
+                if (Array.isArray(imported.nodeSubTabs)) {
+                    state.nodeSubTabs = imported.nodeSubTabs.map(normalizeNodeSubTab).filter(Boolean);
+                }
+                if (imported.activeNodeSubTabId) {
+                    state.activeNodeSubTabId = imported.activeNodeSubTabId;
                 }
 
                 // 8. Preise
@@ -5665,6 +5704,127 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     let selectedNodeIds = new Set();
     let currentSelectedNodeModalColor = null;
 
+    function getCurrentNodesArray() {
+        const subId = state.activeNodeSubTabId || 'main';
+        if (subId !== 'main' && Array.isArray(state.nodeSubTabs)) {
+            const tab = state.nodeSubTabs.find(t => t.id === subId);
+            if (tab) {
+                if (!Array.isArray(tab.nodes)) tab.nodes = [];
+                return tab.nodes;
+            }
+        }
+        if (!Array.isArray(state.nodes)) state.nodes = [];
+        return state.nodes;
+    }
+
+    function setCurrentNodesArray(newArr) {
+        const subId = state.activeNodeSubTabId || 'main';
+        if (subId !== 'main' && Array.isArray(state.nodeSubTabs)) {
+            const tab = state.nodeSubTabs.find(t => t.id === subId);
+            if (tab) {
+                tab.nodes = newArr;
+                return;
+            }
+        }
+        state.nodes = newArr;
+    }
+
+    function addNodeSubTab() {
+        const name = prompt('Name für den neuen Ablaufplan-Tab:', 'Neuer Plan');
+        if (!name || !name.trim()) return;
+        if (!Array.isArray(state.nodeSubTabs)) state.nodeSubTabs = [];
+        const newTab = {
+            id: 'subtab-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            name: name.trim(),
+            nodes: []
+        };
+        state.nodeSubTabs.push(newTab);
+        state.activeNodeSubTabId = newTab.id;
+        selectedNodeIds.clear();
+        saveState();
+        renderNodesTab();
+        showToast(`Tab "${newTab.name}" erstellt!`, 'success');
+    }
+
+    function switchNodeSubTab(tabId) {
+        state.activeNodeSubTabId = tabId || 'main';
+        selectedNodeIds.clear();
+        saveStateLocally();
+        renderNodesTab();
+    }
+
+    function renameNodeSubTab(tabId, e) {
+        if (e) e.stopPropagation();
+        if (tabId === 'main') {
+            const current = state.mainNodeTabName || 'Session';
+            const next = prompt('Tab umbenennen:', current);
+            if (next && next.trim()) {
+                state.mainNodeTabName = next.trim();
+                saveState();
+                renderNodesTab();
+            }
+        } else {
+            const tab = (state.nodeSubTabs || []).find(t => t.id === tabId);
+            if (!tab) return;
+            const next = prompt('Tab umbenennen:', tab.name);
+            if (next && next.trim()) {
+                tab.name = next.trim();
+                saveState();
+                renderNodesTab();
+            }
+        }
+    }
+
+    function deleteActiveNodeSubTab() {
+        const subId = state.activeNodeSubTabId || 'main';
+        if (subId === 'main') return;
+        const tab = (state.nodeSubTabs || []).find(t => t.id === subId);
+        if (!tab) return;
+        if (confirm(`Möchtest du den gesamten Tab "${tab.name}" inklusive aller darin enthaltenen Szenen wirklich löschen?`)) {
+            state.nodeSubTabs = state.nodeSubTabs.filter(t => t.id !== subId);
+            state.activeNodeSubTabId = 'main';
+            selectedNodeIds.clear();
+            saveState();
+            renderNodesTab();
+            showToast(`Tab "${tab.name}" gelöscht.`, 'info');
+        }
+    }
+
+    function renderNodeSubTabs() {
+        const container = document.getElementById('nodeSubTabsContainer');
+        const delBtn = document.getElementById('deleteActiveNodeSubTabBtn');
+        if (!container) return;
+
+        const activeId = state.activeNodeSubTabId || 'main';
+        const mainName = state.mainNodeTabName || 'Session';
+        const allTabs = [{ id: 'main', name: mainName, isMain: true }, ...(state.nodeSubTabs || [])];
+
+        container.innerHTML = allTabs.map(t => {
+            const isActive = t.id === activeId;
+            const btnClass = isActive
+                ? 'border-2 border-gold-400 bg-gold-500/20 text-gold-300 font-bold shadow-[0_0_10px_rgba(234,203,103,0.25)]'
+                : 'border border-forest-700 bg-forest-950 text-gray-300 hover:border-gold-500/50 hover:text-gold-200 font-medium';
+            return `
+                <div class="inline-flex items-center rounded-lg overflow-hidden ${btnClass} transition-all">
+                    <button type="button" onclick="switchNodeSubTab('${t.id}')" ondblclick="renameNodeSubTab('${t.id}', event)" class="px-2.5 py-1 text-xs flex items-center gap-1.5" title="Klicken zum Wechseln, Doppelklick zum Umbenennen">
+                        <span>${escapeHTML(t.name)}</span>
+                    </button>
+                    <button type="button" onclick="renameNodeSubTab('${t.id}', event)" class="pr-2 pl-0.5 py-1 text-[10px] opacity-65 hover:opacity-100 hover:text-gold-300 transition-opacity" title="Tab umbenennen">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                </div>
+            `;
+        }).join('');
+
+        if (delBtn) {
+            if (activeId !== 'main') {
+                delBtn.classList.remove('hidden');
+            } else {
+                delBtn.classList.add('hidden');
+            }
+        }
+    }
+
     function toggleNodeSelection(nodeId, isChecked) {
         if (isChecked) {
             selectedNodeIds.add(nodeId);
@@ -5675,7 +5835,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     }
 
     function updateNodeSelectionUI() {
-        const total = state.nodes ? state.nodes.length : 0;
+        const nodesList = getCurrentNodesArray();
+        const total = nodesList.length;
         const selectedCount = selectedNodeIds.size;
         const selectAllText = document.getElementById('selectAllNodesText');
         const selectAllIcon = document.getElementById('selectAllNodesIcon');
@@ -5691,11 +5852,12 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     }
 
     function toggleSelectAllNodes() {
-        if (!state.nodes || state.nodes.length === 0) return;
-        if (selectedNodeIds.size === state.nodes.length) {
+        const nodesList = getCurrentNodesArray();
+        if (nodesList.length === 0) return;
+        if (selectedNodeIds.size === nodesList.length) {
             selectedNodeIds.clear();
         } else {
-            selectedNodeIds = new Set(state.nodes.map(n => n.id));
+            selectedNodeIds = new Set(nodesList.map(n => n.id));
         }
         renderNodesTab();
     }
@@ -5705,7 +5867,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             showToast('Keine Szenen ausgewählt.', 'info');
             return;
         }
-        const selectedNodes = (state.nodes || []).filter(n => selectedNodeIds.has(n.id));
+        const selectedNodes = getCurrentNodesArray().filter(n => selectedNodeIds.has(n.id));
         if (selectedNodes.length === 0) return;
         if (confirm(`Möchtest du die ${selectedNodes.length} ausgewählte(n) Szene(n) wirklich zum Rückblick hinzufügen?`)) {
             if (!Array.isArray(state.recap)) state.recap = [];
@@ -5729,7 +5891,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             return;
         }
         let count = 0;
-        state.nodes.forEach(n => {
+        getCurrentNodesArray().forEach(n => {
             if (selectedNodeIds.has(n.id)) {
                 n.status = 'completed';
                 count++;
@@ -5747,8 +5909,10 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         }
         const count = selectedNodeIds.size;
         if (confirm(`Möchtest du die ${count} ausgewählte(n) Szene(n) wirklich löschen?`)) {
-            selectedNodeIds.forEach(id => trackDeletion('nodes', id));
-            state.nodes = state.nodes.filter(n => !selectedNodeIds.has(n.id));
+            if ((state.activeNodeSubTabId || 'main') === 'main') {
+                selectedNodeIds.forEach(id => trackDeletion('nodes', id));
+            }
+            setCurrentNodesArray(getCurrentNodesArray().filter(n => !selectedNodeIds.has(n.id)));
             selectedNodeIds.clear();
             saveState();
             renderNodesTab();
@@ -5762,7 +5926,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             return;
         }
         let count = 0;
-        state.nodes.forEach(n => {
+        getCurrentNodesArray().forEach(n => {
             if (selectedNodeIds.has(n.id)) {
                 n.color = color || null;
                 n.outlines = color ? [color] : [];
@@ -5775,7 +5939,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     }
 
     function toggleNodeColor(id, color) {
-        const node = state.nodes.find(n => n.id === id);
+        const node = getCurrentNodesArray().find(n => n.id === id);
         if (!node) return;
         if (node.color === color || !color) {
             node.color = null;
@@ -5789,21 +5953,32 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     }
 
     function renderNodesTab() {
+        renderNodeSubTabs();
         const container = document.getElementById('nodesGraphContainer');
         if (!container) return;
         container.innerHTML = '';
 
+        const nodesList = getCurrentNodesArray();
+
         // Bereinige ungültige Auswahlen
-        if (state.nodes) {
-            const validIds = new Set(state.nodes.map(n => n.id));
-            selectedNodeIds.forEach(id => {
-                if (!validIds.has(id)) selectedNodeIds.delete(id);
-            });
-        }
+        const validIds = new Set(nodesList.map(n => n.id));
+        selectedNodeIds.forEach(id => {
+            if (!validIds.has(id)) selectedNodeIds.delete(id);
+        });
 
         updateNodeSelectionUI();
 
-        state.nodes.forEach((node, index) => {
+        if (nodesList.length === 0) {
+            const emptyBox = document.createElement('div');
+            emptyBox.className = 'col-span-full flex flex-col items-center justify-center py-12 border border-dashed border-forest-700/60 rounded-xl bg-forest-950/30 space-y-3';
+            emptyBox.innerHTML = `
+                <p class="text-xs text-gray-400">Dieser Ablaufplan-Tab enthält noch keine Szenen.</p>
+                <button type="button" onclick="openNodeModalForEdit(null)" class="px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-forest-950 font-semibold text-xs transition-colors shadow-md">+ Erste Szene erstellen</button>
+            `;
+            container.appendChild(emptyBox);
+        }
+
+        nodesList.forEach((node, index) => {
             const isSelected = selectedNodeIds.has(node.id);
             const nodeColor = node.color || null;
             const isCompleted = node.status === 'completed';
@@ -5824,7 +5999,6 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             card.dataset.id = node.id;
             card.dataset.index = index;
 
-            // Farbzuordnung / Umrandung (Abgeschlossen = deutlich dimmer!)
             if (nodeColor) {
                 if (isCompleted) {
                     card.style.borderColor = `${nodeColor}44`;
@@ -5869,7 +6043,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     <div class="flex items-center gap-1.5">
                         <button class="add-to-recap-btn text-[11px] px-2 py-1 bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 rounded border border-gold-500/30 font-semibold transition-colors flex items-center gap-1" title="Titel zum Rückblick hinzufügen">+ Rückblick</button>
                         <button class="add-relax-btn text-[11px] px-2 py-1 bg-teal-950/70 hover:bg-teal-900/80 text-teal-300 rounded border border-teal-500/40 font-semibold transition-colors" title="RELAX-Karte danach einfügen">Relax</button>
-                        <button class="add-scene-after-btn text-[11px] px-2 py-1 bg-emerald-950/70 hover:bg-emerald-900/80 text-emerald-300 rounded border border-emerald-500/40 font-semibold transition-colors" title="Neue Szene direkt danach einfügen">+ Szene</button>
+                        <button class="add-scene-after-btn text-[11px] px-2.5 py-1 bg-gold-500 hover:bg-gold-400 text-forest-950 rounded font-semibold transition-colors shadow-sm" title="Neue Szene direkt danach einfügen">+ Szene</button>
                     </div>
                     <div class="flex items-center gap-2">
                         <button class="edit-node text-xs text-gold-400 hover:text-gold-300 transition-colors">Bearbeiten</button>
@@ -5878,7 +6052,6 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 </div>
             `;
 
-            // Checkbox Handler
             const chk = card.querySelector('.node-select-chk');
             if (chk) {
                 chk.onchange = (e) => {
@@ -5886,7 +6059,6 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 };
             }
 
-            // Drag & Drop reordering (ID-basiert & robust)
             card.ondragstart = (e) => {
                 currentDragItem = { type: 'node', id: node.id };
                 e.dataTransfer.effectAllowed = 'move';
@@ -5916,12 +6088,13 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 const draggedId = (currentDragItem && currentDragItem.id) || e.dataTransfer.getData('text/plain');
                 if (!draggedId || draggedId === node.id) return;
 
-                const fromIdx = state.nodes.findIndex(x => x.id === draggedId);
-                const toIdx = state.nodes.findIndex(x => x.id === node.id);
+                const curArr = getCurrentNodesArray();
+                const fromIdx = curArr.findIndex(x => x.id === draggedId);
+                const toIdx = curArr.findIndex(x => x.id === node.id);
                 if (fromIdx !== -1 && toIdx !== -1) {
-                    const moved = state.nodes.splice(fromIdx, 1)[0];
-                    const insertIdx = state.nodes.findIndex(x => x.id === node.id);
-                    state.nodes.splice(insertIdx !== -1 ? insertIdx : toIdx, 0, moved);
+                    const moved = curArr.splice(fromIdx, 1)[0];
+                    const insertIdx = curArr.findIndex(x => x.id === node.id);
+                    curArr.splice(insertIdx !== -1 ? insertIdx : toIdx, 0, moved);
                     saveState();
                     renderNodesTab();
                 }
@@ -5953,7 +6126,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     outlines: [],
                     isRelax: true
                 };
-                state.nodes.splice(index + 1, 0, relaxNode);
+                getCurrentNodesArray().splice(index + 1, 0, relaxNode);
                 saveState();
                 renderNodesTab();
                 showToast('RELAX-Karte erstellt!', 'success');
@@ -5971,7 +6144,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                     outlines: [],
                     isRelax: false
                 };
-                state.nodes.splice(index + 1, 0, newScene);
+                getCurrentNodesArray().splice(index + 1, 0, newScene);
                 saveState();
                 renderNodesTab();
                 showToast('Neue Szene eingefügt!', 'success');
@@ -5980,9 +6153,11 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             card.querySelector('.edit-node').onclick = () => openNodeModalForEdit(node);
             card.querySelector('.delete-node').onclick = () => {
                 if (confirm(`Szene "${node.title}" wirklich löschen?`)) {
-                    trackDeletion('nodes', node.id);
+                    if ((state.activeNodeSubTabId || 'main') === 'main') {
+                        trackDeletion('nodes', node.id);
+                    }
                     selectedNodeIds.delete(node.id);
-                    state.nodes = state.nodes.filter(n => n.id !== node.id);
+                    setCurrentNodesArray(getCurrentNodesArray().filter(n => n.id !== node.id));
                     saveState();
                     renderNodesTab();
                 }
@@ -5990,7 +6165,6 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             container.appendChild(card);
         });
 
-        // Toolbar Buttons binden
         const selectAllNodesBtn = document.getElementById('selectAllNodesBtn');
         if (selectAllNodesBtn && !selectAllNodesBtn.dataset.bound) {
             selectAllNodesBtn.dataset.bound = '1';
@@ -6008,31 +6182,10 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             deleteSelectedNodesBtn.dataset.bound = '1';
             deleteSelectedNodesBtn.onclick = deleteSelectedNodes;
         }
-
-        const clearAllNodesBtn = document.getElementById('clearAllNodesBtn');
-        if (clearAllNodesBtn && !clearAllNodesBtn.dataset.bound) {
-            clearAllNodesBtn.dataset.bound = '1';
-            clearAllNodesBtn.onclick = () => {
-                if (!state.nodes || state.nodes.length === 0) {
-                    showToast('Keine Knoten vorhanden.', 'info');
-                    return;
-                }
-                if (confirm('Möchtest du wirklich alle Karten im Ablaufplan löschen? Diese Aktion kann nicht rückgängig gemacht werden.')) {
-                    state.nodes.forEach(n => {
-                        if (n && n.id) trackDeletion('nodes', n.id);
-                    });
-                    state.nodes = [];
-                    selectedNodeIds.clear();
-                    saveState();
-                    renderNodesTab();
-                    showToast('Alle Ablaufplan-Karten gelöscht.', 'info');
-                }
-            };
-        }
     }
 
     function updateNodeStatus(id, newStatus) {
-        const node = state.nodes.find(n => n.id === id);
+        const node = getCurrentNodesArray().find(n => n.id === id);
         if (node) {
             node.status = newStatus;
             saveState();
@@ -6046,10 +6199,11 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         const draggedId = (currentDragItem && currentDragItem.id) || e.dataTransfer.getData('text/plain');
         if (!draggedId) return;
 
-        const fromIdx = state.nodes.findIndex(x => x.id === draggedId);
+        const curArr = getCurrentNodesArray();
+        const fromIdx = curArr.findIndex(x => x.id === draggedId);
         if (fromIdx !== -1) {
-            const moved = state.nodes.splice(fromIdx, 1)[0];
-            state.nodes.push(moved);
+            const moved = curArr.splice(fromIdx, 1)[0];
+            curArr.push(moved);
             saveState();
             renderNodesTab();
         }
@@ -6061,7 +6215,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         document.getElementById('nodeTitleInput').value = n ? n.title : '';
         document.getElementById('nodeDescInput').value = n ? n.description : '';
         document.getElementById('nodeCluesInput').value = n ? n.clues : '';
-        
+
         currentSelectedNodeModalColor = n ? (n.color || null) : null;
         document.getElementById('nodeColorInput').value = currentSelectedNodeModalColor || '';
         updateNodeModalColorButtons();
@@ -6080,7 +6234,6 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         });
     }
 
-    // Modal Farbwahl Buttons binden
     document.querySelectorAll('.node-modal-color-btn').forEach(btn => {
         btn.onclick = () => {
             const col = btn.getAttribute('data-color');
@@ -6090,14 +6243,16 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         };
     });
 
-    document.getElementById('addNodeBtn').onclick = () => openNodeModalForEdit(null);
+    const addNodeBtnEl = document.getElementById('addNodeBtn');
+    if (addNodeBtnEl) addNodeBtnEl.onclick = () => openNodeModalForEdit(null);
     document.querySelectorAll('.closeNodeModalBtn').forEach(b => b.onclick = () => document.getElementById('nodeModal').classList.add('hidden'));
 
     document.getElementById('nodeForm').onsubmit = (e) => {
         e.preventDefault();
         const id = document.getElementById('nodeIdInput').value;
         const col = document.getElementById('nodeColorInput').value || null;
-        const existingNode = id ? state.nodes.find(x => x.id === id) : null;
+        const curArr = getCurrentNodesArray();
+        const existingNode = id ? curArr.find(x => x.id === id) : null;
         const nodeObj = {
             id: id || 'n-' + Date.now(),
             title: document.getElementById('nodeTitleInput').value,
@@ -6109,10 +6264,10 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             isRelax: existingNode ? Boolean(existingNode.isRelax) : false
         };
         if (id) {
-            const idx = state.nodes.findIndex(x => x.id === id);
-            if (idx !== -1) state.nodes[idx] = nodeObj;
+            const idx = curArr.findIndex(x => x.id === id);
+            if (idx !== -1) curArr[idx] = nodeObj;
         } else {
-            state.nodes.push(nodeObj);
+            curArr.push(nodeObj);
         }
         saveState(); document.getElementById('nodeModal').classList.add('hidden'); renderNodesTab(); showToast('Szene gespeichert!', 'success');
     };
@@ -7137,7 +7292,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     // 1. Service Worker Registration
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=40.0', { updateViaCache: 'none' }).then((reg) => {
+            navigator.serviceWorker.register('./sw.js?v=41.0', { updateViaCache: 'none' }).then((reg) => {
                 console.log('[PWA] Service Worker aktiv mit Scope:', reg.scope);
                 reg.update();
             }).catch((err) => {
@@ -7159,7 +7314,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     if ('caches' in window) {
         caches.keys().then((keys) => {
             keys.forEach((key) => {
-                if (key !== 'sylvanus-codex-v40.0') {
+                if (key !== 'sylvanus-codex-v41.0') {
                     console.log('[PWA] Lösche veralteten Cache:', key);
                     caches.delete(key);
                 }
@@ -7946,6 +8101,12 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 .map(normalizeNode)
                 .filter(Boolean)
                 .filter(n => !delNodes.includes(n.id));
+        }
+        if (remote.mainNodeTabName && typeof remote.mainNodeTabName === 'string') {
+            state.mainNodeTabName = remote.mainNodeTabName;
+        }
+        if (Array.isArray(remote.nodeSubTabs)) {
+            state.nodeSubTabs = remote.nodeSubTabs.map(normalizeNodeSubTab).filter(Boolean);
         }
 
         // 8. Aktiver Kampfteilnehmer prüfen
