@@ -13,7 +13,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <meta name="theme-color" content="#0b1814">
 
-    <title>Sylvanus Spielleiter-Codex v41 (PWA)</title>
+    <title>Sylvanus Spielleiter-Codex v42 (PWA)</title>
 
     <!-- Google Fonts: Cinzel for Headings & Inter for Body -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -543,6 +543,25 @@
             word-break: break-word !important;
             overflow-wrap: break-word !important;
         }
+        .statblock-spell-link {
+            cursor: pointer;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-underline-offset: 3px;
+            transition: color 0.15s ease, filter 0.15s ease;
+        }
+        .statblock-spell-link:hover {
+            color: #f5e4a2 !important;
+            filter: brightness(1.15);
+        }
+        .spell-active {
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.18) 0%, rgba(29, 61, 52, 0.75) 100%);
+            border-color: rgba(212, 175, 55, 0.55) !important;
+        }
+        .parchment-divider {
+            height: 1px;
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.55), rgba(212, 175, 55, 0.15), transparent);
+        }
         .legendary-badge {
             display: inline-flex;
             align-items: center;
@@ -821,6 +840,7 @@
             <button data-tab="knoten" class="nav-tab px-3 py-2 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center space-x-2">Ablaufplan</button>
             <button data-tab="initiative" class="nav-tab px-3 py-2 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center space-x-2">Initiative</button>
             <button data-tab="preise" class="nav-tab px-3 py-2 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center space-x-2">Preise</button>
+            <button data-tab="zauber" class="nav-tab px-3 py-2 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center space-x-2">Zaubersprüche</button>
         </div>
     </nav>
 </header>
@@ -1312,6 +1332,136 @@
             </div>
 
             <div id="pricesContainer" class="space-y-8"></div>
+        </div>
+    </section>
+
+    <!-- TAB 9: ZAUBERSPRÜCHE -->
+    <section id="tab-zauber" class="tab-content hidden space-y-5">
+        <div class="bg-forest-900/60 border border-forest-700/40 rounded-xl p-5 space-y-5 shadow-md">
+            <!-- Kopfzeile & Zauber-Aktionen -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gold-500/20 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/40 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-gold-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="font-cinzel text-xl font-bold text-gold-400">Zaubersprüche • DM-Grimoire</h2>
+                        <p class="text-xs text-gray-400">Zauber verwalten, filtern &amp; automatisch mit Monster-Statblocks verlinken.</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="spellBtnOpenImport" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-forest-950/90 hover:bg-forest-800 text-gray-200 border border-forest-700 hover:border-gold-500/40 transition cursor-pointer">
+                        <svg class="w-4 h-4 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        <span>Zauber-JSON importieren</span>
+                    </button>
+
+                    <button id="spellBtnExport" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-forest-950/90 hover:bg-forest-800 text-gray-200 border border-forest-700 hover:border-gold-500/40 transition cursor-pointer">
+                        <svg class="w-4 h-4 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Zauber-JSON exportieren</span>
+                    </button>
+
+                    <button id="spellBtnDeleteAll" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-red-950/50 hover:bg-red-900/60 text-red-300 border border-red-900/70 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        <span>Alle Löschen</span>
+                    </button>
+
+                    <button id="spellBtnNew" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-gold-500 hover:bg-gold-400 text-forest-950 shadow-md transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Neuer Zauber</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Such- & Filterleiste -->
+            <div class="bg-forest-950/60 border border-forest-800/90 rounded-xl p-3.5">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <div class="md:col-span-5 relative">
+                        <label for="spellSearchInput" class="sr-only">Suche nach Name oder Klasse</label>
+                        <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                        </svg>
+                        <input
+                            id="spellSearchInput"
+                            type="text"
+                            placeholder="Suche nach Name oder Klasse (z.B. Kleriker)..."
+                            class="w-full pl-9 pr-3 py-2 rounded-lg bg-forest-950 border border-forest-700 text-xs sm:text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-gold-500 transition"
+                        />
+                    </div>
+
+                    <div class="md:col-span-3">
+                        <label for="spellLevelFilter" class="sr-only">Grad filtern</label>
+                        <select id="spellLevelFilter" class="w-full px-3 py-2 rounded-lg bg-forest-950 border border-forest-700 text-xs sm:text-sm text-gray-100 focus:outline-none focus:border-gold-500 transition cursor-pointer">
+                            <option value="all">Alle Grade</option>
+                            <option value="0">Cantrip (Grad 0)</option>
+                            <option value="1">Grad 1</option>
+                            <option value="2">Grad 2</option>
+                            <option value="3">Grad 3</option>
+                            <option value="4">Grad 4</option>
+                            <option value="5">Grad 5</option>
+                            <option value="6">Grad 6</option>
+                            <option value="7">Grad 7</option>
+                            <option value="8">Grad 8</option>
+                            <option value="9">Grad 9</option>
+                        </select>
+                    </div>
+
+                    <div class="md:col-span-3">
+                        <label for="spellSchoolFilter" class="sr-only">Schule filtern</label>
+                        <select id="spellSchoolFilter" class="w-full px-3 py-2 rounded-lg bg-forest-950 border border-forest-700 text-xs sm:text-sm text-gray-100 focus:outline-none focus:border-gold-500 transition cursor-pointer">
+                            <option value="all">Alle Schulen</option>
+                        </select>
+                    </div>
+
+                    <div class="md:col-span-1 flex">
+                        <button id="spellBtnResetFilters" type="button" title="Filter zurücksetzen" class="w-full px-3 py-2 rounded-lg bg-forest-800/80 hover:bg-forest-700 border border-forest-700 text-xs font-medium text-gray-300 transition flex items-center justify-center gap-1 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span class="md:hidden">Filter zurücksetzen</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-2.5 pt-2 border-t border-forest-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+                    <div>
+                        <span id="spellResultsCount" class="font-semibold text-gold-300">0</span>
+                        <span id="spellResultsLabel">Zauber angezeigt</span>
+                    </div>
+                    <span class="hidden sm:inline">Tipp: Eingetragene Zauber werden in Monster &amp; Kampf sowie Initiative automatisch verlinkt.</span>
+                </div>
+            </div>
+
+            <!-- Master-Detail Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[520px]">
+                <aside class="lg:col-span-5 xl:col-span-4 bg-forest-950/60 border border-forest-800 rounded-xl overflow-hidden flex flex-col max-h-[62vh] lg:max-h-[calc(100vh-300px)]">
+                    <div class="px-4 py-2.5 border-b border-forest-800 bg-forest-950/90 flex items-center justify-between gap-2">
+                        <button id="spellBtnSortName" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-400 hover:text-gold-300 transition cursor-pointer select-none" title="Nach Name sortieren (A–Z / Z–A)">
+                            <span>Name</span>
+                            <span id="spellSortNameIcon" class="text-[11px] opacity-40">↕</span>
+                        </button>
+                        <button id="spellBtnSortLevel" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gold-300 hover:text-gold-200 transition cursor-pointer select-none" title="Nach Grad sortieren (0–9 / 9–0)">
+                            <span>Grad</span>
+                            <span id="spellSortLevelIcon" class="text-[11px]">↑</span>
+                        </button>
+                    </div>
+                    <div id="spellList" class="overflow-y-auto flex-1 p-2 space-y-1.5"></div>
+                </aside>
+
+                <section class="lg:col-span-7 xl:col-span-8 bg-forest-950/70 border border-forest-800 rounded-xl p-5 sm:p-6 shadow-inner flex flex-col">
+                    <div id="spellDetail" class="flex-1"></div>
+                </section>
+            </div>
         </div>
     </section>
 
@@ -1969,6 +2119,251 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     </div>
 </div>
 
+<!-- MODAL: ZAUBER ANLEGEN / BEARBEITEN -->
+<div id="spellModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#0b1814] border border-gold-500/40 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl text-gray-200">
+        <div class="px-6 py-4 border-b border-forest-800 flex items-center justify-between">
+            <h2 id="spellModalTitle" class="font-cinzel text-lg font-bold text-gold-400">Neuer Zauber</h2>
+            <button id="spellBtnCloseModal" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-forest-800 transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <form id="spellForm" class="overflow-y-auto p-6 space-y-4">
+            <input type="hidden" id="spellEditOriginalIndex" value="-1" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                    <label for="spellFName" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Name *</label>
+                    <input id="spellFName" type="text" required placeholder="z.B. Feuerball" class="w-full px-3.5 py-2 rounded-lg bg-forest-950 border border-forest-700 text-sm text-gray-100 focus:outline-none focus:border-gold-500" />
+                </div>
+                <div>
+                    <label for="spellFLevel" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Grad (0–9) *</label>
+                    <select id="spellFLevel" required class="w-full px-3.5 py-2 rounded-lg bg-forest-950 border border-forest-700 text-sm text-gray-100 focus:outline-none focus:border-gold-500">
+                        <option value="0">0 (Zaubertrick)</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="spellFSchool" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Schule *</label>
+                    <input id="spellFSchool" list="spellSchoolOptions" required placeholder="z.B. Beschwörung" class="w-full px-3.5 py-2 rounded-lg bg-forest-950 border border-forest-700 text-sm text-gray-100 focus:outline-none focus:border-gold-500" />
+                    <datalist id="spellSchoolOptions">
+                        <option value="Bannmagie"></option>
+                        <option value="Beschwörung"></option>
+                        <option value="Erkenntnismagie"></option>
+                        <option value="Hervorrufung"></option>
+                        <option value="Illusion"></option>
+                        <option value="Nekromantie"></option>
+                        <option value="Verzauberung"></option>
+                        <option value="Verwandlung"></option>
+                    </datalist>
+                </div>
+                <div>
+                    <label for="spellFClasses" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Klasse (kommagetrennt) *</label>
+                    <input id="spellFClasses" type="text" required placeholder="z.B. Druide, Magier, Waldläufer" class="w-full px-3.5 py-2 rounded-lg bg-forest-950 border border-forest-700 text-sm text-gray-100 focus:outline-none focus:border-gold-500" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label for="spellFCastingTime" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Zeitaufwand *</label>
+                    <input id="spellFCastingTime" type="text" required placeholder="z.B. Aktion" class="w-full px-3.5 py-2 rounded-lg bg-forest-950 border border-forest-700 text-sm text-gray-100 focus:outline-none focus:border-gold-500" />
+                </div>
+                <div>
+                    <label for="spellFRange" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Reichweite *</label>
+                    <input id="spellFRange" type="text" required placeholder="z.B. 27 Meter" class="w-full px-3.5 py-2 rounded-lg bg-forest-950 border border-forest-700 text-sm text-gray-100 focus:outline-none focus:border-gold-500" />
+                </div>
+                <div>
+                    <label for="spellFDuration" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Wirkungsdauer *</label>
+                    <input id="spellFDuration" type="text" required placeholder="z.B. Konzentration, bis zu 1 Std." class="w-full px-3.5 py-2 rounded-lg bg-forest-950 border border-forest-700 text-sm text-gray-100 focus:outline-none focus:border-gold-500" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div class="sm:col-span-3">
+                    <label for="spellFComponents" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Komponenten (kommagetrennt)</label>
+                    <input id="spellFComponents" type="text" placeholder="z.B. V, G, M (eine Prise Schwefel)" class="w-full px-3.5 py-2 rounded-lg bg-forest-950 border border-forest-700 text-sm text-gray-100 focus:outline-none focus:border-gold-500" />
+                </div>
+                <div>
+                    <label for="spellFSourcePage" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Seite</label>
+                    <input id="spellFSourcePage" type="number" min="0" placeholder="z.B. 257" class="w-full px-3.5 py-2 rounded-lg bg-forest-950 border border-forest-700 text-sm text-gray-100 focus:outline-none focus:border-gold-500" />
+                </div>
+            </div>
+
+            <div>
+                <label for="spellFDescription" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Zaubertext (Absätze mit Leerzeile trennen) *</label>
+                <textarea id="spellFDescription" rows="5" required placeholder="Beschreibe die Wirkung des Zaubers..." class="w-full px-3.5 py-2 rounded-lg bg-forest-950 border border-forest-700 text-sm text-gray-100 focus:outline-none focus:border-gold-500 resize-y"></textarea>
+            </div>
+
+            <div>
+                <label for="spellFHigherLevels" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Auf höheren Graden (optional)</label>
+                <textarea id="spellFHigherLevels" rows="2" placeholder="Was passiert, wenn der Zauber mit einem höheren Zauberplatz gewirkt wird?" class="w-full px-3.5 py-2 rounded-lg bg-forest-950 border border-forest-700 text-sm text-gray-100 focus:outline-none focus:border-gold-500 resize-y"></textarea>
+            </div>
+
+            <p class="text-[11px] text-gray-500">
+                Hinweis: Tabellen werden beim Bearbeiten eines bestehenden Zaubers beibehalten. Neue Tabellen kannst du jederzeit über den Zauber-JSON-Import einpflegen.
+            </p>
+
+            <div class="pt-3 border-t border-forest-800 flex items-center justify-end gap-2.5">
+                <button id="spellBtnCancelModal" type="button" class="px-4 py-2 rounded-lg text-xs font-medium text-gray-300 bg-forest-800 hover:bg-forest-700 transition cursor-pointer">
+                    Abbrechen
+                </button>
+                <button type="submit" class="px-5 py-2 rounded-lg text-xs font-bold bg-gold-500 hover:bg-gold-400 text-forest-950 transition cursor-pointer">
+                    Speichern
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: ZAUBER-JSON IMPORT (AUSSCHLIESSLICH FÜR ZAUBER) -->
+<div id="spellImportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#0b1814] border border-gold-500/40 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl text-gray-200">
+        <div class="px-6 py-4 border-b border-forest-800 flex items-center justify-between">
+            <h2 class="font-cinzel text-lg font-bold text-gold-400">Zauber als JSON importieren</h2>
+            <button id="spellBtnCloseImportModal" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-forest-800 transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="p-6 overflow-y-auto space-y-4">
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                Wähle eine <code class="px-1.5 py-0.5 rounded bg-forest-900 text-gold-300 text-xs">.json</code>-Datei aus oder füge das Zauber-JSON-Array direkt unten ein (<code class="text-xs text-gray-400">name, level, school, classes, casting_time, range, components, duration, description, tables, higher_levels, source_page</code>).
+            </p>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <label class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-forest-800 hover:bg-forest-700 border border-forest-600 text-xs font-semibold text-gray-200 cursor-pointer transition">
+                    <svg class="w-4 h-4 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                    </svg>
+                    <span>JSON-Datei auswählen</span>
+                    <input id="spellImportFileInput" type="file" accept=".json,application/json" class="hidden" />
+                </label>
+                <span id="spellImportFileName" class="text-xs text-gray-400">Keine Datei ausgewählt</span>
+            </div>
+
+            <div>
+                <label for="spellImportJsonText" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">JSON-Inhalt</label>
+                <textarea id="spellImportJsonText" rows="8" placeholder='[&#10;  {&#10;    "name": "Beispielzauber",&#10;    "level": 1,&#10;    ...&#10;  }&#10;]' class="w-full px-3.5 py-2.5 rounded-lg bg-forest-950 border border-forest-700 text-xs font-mono text-gray-200 focus:outline-none focus:border-gold-500 resize-y"></textarea>
+            </div>
+
+            <div class="bg-forest-950/70 border border-forest-800 rounded-xl p-3.5 space-y-2">
+                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Import-Modus</p>
+                <div class="flex flex-col sm:flex-row gap-4 text-xs sm:text-sm">
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="spellImportMode" value="merge" checked class="accent-amber-500" />
+                        <span>Hinzufügen / Zusammenführen (gleiche Namen aktualisieren)</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="spellImportMode" value="replace" class="accent-amber-500" />
+                        <span>Gesamte Zauberliste ersetzen</span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="spellImportError" class="hidden p-3 rounded-lg bg-red-950/60 border border-red-800/80 text-xs text-red-200"></div>
+
+            <div class="pt-3 border-t border-forest-800 flex items-center justify-end gap-2.5">
+                <button id="spellBtnCancelImportModal" type="button" class="px-4 py-2 rounded-lg text-xs font-medium text-gray-300 bg-forest-800 hover:bg-forest-700 transition cursor-pointer">
+                    Abbrechen
+                </button>
+                <button id="spellBtnConfirmImport" type="button" class="px-5 py-2 rounded-lg text-xs font-bold bg-gold-500 hover:bg-gold-400 text-forest-950 transition cursor-pointer">
+                    Import starten
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: EINZELNEN ZAUBER LÖSCHEN -->
+<div id="spellDeleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#0b1814] border border-gold-500/40 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4 text-gray-200">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-red-950/80 border border-red-800/80 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+            </div>
+            <div>
+                <h3 class="font-cinzel text-base font-bold text-gold-400">Zauber löschen?</h3>
+                <p id="spellDeleteModalText" class="text-xs sm:text-sm text-gray-300 mt-1">
+                    Möchtest du diesen Zauber wirklich dauerhaft entfernen?
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+            <button id="spellBtnCancelDelete" type="button" class="px-4 py-2 rounded-lg text-xs font-medium text-gray-300 bg-forest-800 hover:bg-forest-700 transition cursor-pointer">
+                Abbrechen
+            </button>
+            <button id="spellBtnConfirmDelete" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition cursor-pointer">
+                Endgültig löschen
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: ALLE ZAUBER LÖSCHEN -->
+<div id="spellDeleteAllModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#0b1814] border border-gold-500/40 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4 text-gray-200">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-red-950/80 border border-red-800/80 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+            </div>
+            <div>
+                <h3 class="font-cinzel text-base font-bold text-gold-400">Alle Zauber löschen?</h3>
+                <p class="text-xs sm:text-sm text-gray-300 mt-1">
+                    Bist du wirklich sicher, dass du alle Zauber unwiderruflich löschen möchtest?
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+            <button id="spellBtnCancelDeleteAll" type="button" class="px-4 py-2 rounded-lg text-xs font-medium text-gray-300 bg-forest-800 hover:bg-forest-700 transition cursor-pointer">
+                Abbrechen
+            </button>
+            <button id="spellBtnConfirmDeleteAll" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition cursor-pointer">
+                Ja, alle löschen
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: ZAUBER-INFO POP-UP (NUR LESEN, FÜR MONSTER & KAMPF / INITIATIVE) -->
+<div id="spellReadOnlyModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#0b1814] border border-gold-500/50 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl text-gray-200">
+        <div class="px-6 py-3.5 border-b border-forest-800 flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gold-400">Zauberspruch-Information</span>
+            <button id="spellReadOnlyCloseBtn" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-forest-800 transition cursor-pointer" title="Schließen">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div id="spellReadOnlyContent" class="p-6 overflow-y-auto flex-1"></div>
+        <div class="px-6 py-3 border-t border-forest-800 flex justify-end">
+            <button id="spellReadOnlyCloseFooterBtn" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-forest-800 hover:bg-forest-700 border border-forest-600 text-gray-200 transition cursor-pointer">
+                Schließen
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
     
     function escapeAttr(str) {
@@ -2329,6 +2724,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         activeNodeSubTabId: 'main',
         locations: DEFAULT_LOCATIONS,
         prices: DEFAULT_PRICE_ITEMS,
+        spells: [],
         sessionHook: '',
         xpBudget: 0,
         xpBudgetCalc: { groups: [{ players: 4, level: 5 }], active: true },
@@ -2690,9 +3086,34 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         return clean !== '' && clean !== 'keine' && clean !== '-' && clean !== '—' && clean !== 'none';
     }
 
+    function normalizeSpell(s) {
+        return {
+            name: String((s && s.name) !== undefined && s.name !== null ? s.name : '').trim(),
+            level: Number.isFinite(Number(s && s.level)) ? Math.max(0, Math.min(9, Number(s.level))) : 0,
+            school: String((s && s.school) !== undefined && s.school !== null ? s.school : '').trim(),
+            classes: Array.isArray(s && s.classes)
+                ? s.classes.map((c) => String(c).trim()).filter(Boolean)
+                : [],
+            casting_time: String((s && s.casting_time) !== undefined && s.casting_time !== null ? s.casting_time : '').trim(),
+            range: String((s && s.range) !== undefined && s.range !== null ? s.range : '').trim(),
+            components: Array.isArray(s && s.components)
+                ? s.components.map((c) => String(c).trim()).filter(Boolean)
+                : [],
+            duration: String((s && s.duration) !== undefined && s.duration !== null ? s.duration : '').trim(),
+            description: String((s && s.description) !== undefined && s.description !== null ? s.description : ''),
+            tables: Array.isArray(s && s.tables) ? s.tables : [],
+            higher_levels: s && s.higher_levels ? String(s.higher_levels) : '',
+            source_page:
+                s && s.source_page !== undefined && s.source_page !== null && s.source_page !== ''
+                    ? Number(s.source_page)
+                    : null
+        };
+    }
+
     function loadState() {
         try {
-            let saved = localStorage.getItem('sylvanus_codex_data_v41');
+            let saved = localStorage.getItem('sylvanus_codex_data_v42');
+            if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v41');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v40');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v38');
             if (!saved) saved = localStorage.getItem('sylvanus_codex_data_v37');
@@ -2768,6 +3189,19 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 if (Array.isArray(state.locations)) {
                     state.locations = state.locations.map(normalizeLocation).filter(Boolean);
                 }
+                if (Array.isArray(state.spells)) {
+                    state.spells = state.spells.map(normalizeSpell).filter(s => s && s.name);
+                } else {
+                    const savedSpells = localStorage.getItem('dnd_dm_spellbook_v1');
+                    if (savedSpells) {
+                        try {
+                            const parsedSpells = JSON.parse(savedSpells);
+                            state.spells = Array.isArray(parsedSpells) ? parsedSpells.map(normalizeSpell).filter(s => s && s.name) : [];
+                        } catch (e) { state.spells = []; }
+                    } else {
+                        state.spells = [];
+                    }
+                }
                 if (!state.xpBudgetCalc || typeof state.xpBudgetCalc !== 'object') {
                     state.xpBudgetCalc = { groups: [{ players: 4, level: 5 }], active: true };
                 } else {
@@ -2804,7 +3238,9 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     function saveStateLocally() {
         try {
             const serialized = JSON.stringify(state);
+            try { localStorage.setItem('sylvanus_codex_data_v42', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v41', serialized); } catch (e) {}
+            try { localStorage.setItem('dnd_dm_spellbook_v1', JSON.stringify(Array.isArray(state.spells) ? state.spells : [])); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v40', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v38', serialized); } catch (e) {}
             try { localStorage.setItem('sylvanus_codex_data_v37', serialized); } catch (e) {}
@@ -2880,6 +3316,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 activeNodeSubTabId: state.activeNodeSubTabId || 'main',
                 // 8. Preise
                 prices: Array.isArray(state.prices) ? state.prices.map(normalizePriceItem).filter(Boolean) : DEFAULT_PRICE_ITEMS,
+                // 9. Zaubersprüche
+                spells: Array.isArray(state.spells) ? state.spells.map(normalizeSpell).filter(s => s && s.name) : [],
                 // 7. Initiative
                 combatants: Array.isArray(state.combatants) ? state.combatants.map(normalizeCombatant).filter(Boolean) : [],
                 activeId: state.activeId || (state.combatants && state.combatants[0] ? state.combatants[0].id : null)
@@ -2917,6 +3355,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         renderMonstersTab();
         renderNodesTab();
         renderInitiativeTab();
+        renderPricesTab();
+        if (typeof renderSpellsTab === 'function') renderSpellsTab();
         Promise.resolve().then(async () => {
             await idbLoadAllImages();
             await migrateLegacyCombatantImagesToIDB();
@@ -2925,7 +3365,6 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             syncPendingLocalImagesToStorage();
             syncMissingImagesFromStorage();
         });
-        renderPricesTab();
         activateTab(state.activeTab || 'auftakt');
     }
 
@@ -2955,6 +3394,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                             raw = { locations: raw };
                         } else if (first.status !== undefined && (first.description !== undefined || first.clues !== undefined)) {
                             raw = { nodes: raw };
+                        } else if (first.casting_time !== undefined || first.school !== undefined || first.higher_levels !== undefined) {
+                            raw = { spells: raw };
                         } else {
                             raw = { secrets: raw };
                         }
@@ -3026,6 +3467,11 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
                 // 8. Preise
                 if (Array.isArray(imported.prices) && imported.prices.length > 0) {
                     state.prices = imported.prices.map(normalizePriceItem).filter(Boolean);
+                }
+                // 9. Zaubersprüche
+                const rawSpells = imported.spells || imported.zauber || imported.zaubersprueche;
+                if (Array.isArray(rawSpells)) {
+                    state.spells = rawSpells.map(normalizeSpell).filter(s => s && s.name);
                 }
                 // 7. Initiative
                 const rawCombatants = imported.combatants || imported.initiative || imported.tracker || imported.combat;
@@ -3101,6 +3547,8 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             renderInitiativeTab();
         } else if (target === 'preise') {
             renderPricesTab();
+        } else if (target === 'zauber') {
+            if (typeof renderSpellsTab === 'function') renderSpellsTab();
         }
         saveStateLocally();
     }
@@ -4348,6 +4796,17 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             return trimmed.endsWith(':') ? trimmed : trimmed + ':';
         };
 
+        const renderStatblockHeader = (rawName) => {
+            const formatted = formatStatName(rawName);
+            const linked = typeof findLinkedSpellForStatblockName === 'function'
+                ? findLinkedSpellForStatblockName(rawName)
+                : null;
+            if (linked) {
+                return `<strong class="statblock-header statblock-spell-link" onclick="event.stopPropagation(); openSpellReadOnlyPopup('${escapeAttr(linked.name)}')" title="Zauber „${escapeAttr(linked.name)}“ öffnen">${escapeSpellHtml(formatted)}</strong>`;
+            }
+            return `<strong class="statblock-header">${escapeSpellHtml(formatted)}</strong>`;
+        };
+
         const traitsHtml = m.traits && m.traits.length > 0 ? `
             <div class="mt-4">
                 <h4 class="text-[13px] font-bold text-[#eacb67] tracking-wider mb-2 border-b border-[#eacb67]/20 pb-0.5 flex items-center justify-between">
@@ -4371,7 +4830,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             return `
                     <div class="statblock-entry ${isLeg ? 'is-legendary' : ''}">
                         <div class="statblock-header-col text-[#eacb67]">
-                            <strong class="statblock-header">${formatStatName(tName)}</strong>
+                            ${renderStatblockHeader(tName)}
                             ${isLeg ? '<span class="legendary-badge">⚡ Legendär</span>' : ''}
                         </div>
                         <div class="statblock-body">${tDesc}</div>
@@ -4391,7 +4850,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             return `
                         <div class="statblock-entry ${isLeg ? 'is-legendary' : ''}">
                             <div class="statblock-header-col text-red-400">
-                                <strong class="statblock-header">${formatStatName(a.name)}</strong>
+                                ${renderStatblockHeader(a.name)}
                                 ${isLeg ? '<span class="legendary-badge">⚡ Legendär</span>' : ''}
                             </div>
                             <div class="statblock-body">${a.desc}</div>
@@ -4411,7 +4870,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             return `
                         <div class="statblock-entry ${isLeg ? 'is-legendary' : ''}">
                             <div class="statblock-header-col text-orange-400">
-                                <strong class="statblock-header">${formatStatName(ba.name)}</strong>
+                                ${renderStatblockHeader(ba.name)}
                                 ${isLeg ? '<span class="legendary-badge">⚡ Legendär</span>' : ''}
                             </div>
                             <div class="statblock-body">${ba.desc}</div>
@@ -4431,7 +4890,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
             return `
                         <div class="statblock-entry ${isLeg ? 'is-legendary' : ''}">
                             <div class="statblock-header-col text-blue-400">
-                                <strong class="statblock-header">${formatStatName(r.name)}</strong>
+                                ${renderStatblockHeader(r.name)}
                                 ${isLeg ? '<span class="legendary-badge">⚡ Legendär</span>' : ''}
                             </div>
                             <div class="statblock-body">${r.desc}</div>
@@ -7292,7 +7751,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     // 1. Service Worker Registration
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=41.0', { updateViaCache: 'none' }).then((reg) => {
+            navigator.serviceWorker.register('./sw_42.js?v=42.0', { updateViaCache: 'none' }).then((reg) => {
                 console.log('[PWA] Service Worker aktiv mit Scope:', reg.scope);
                 reg.update();
             }).catch((err) => {
@@ -7314,7 +7773,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
     if ('caches' in window) {
         caches.keys().then((keys) => {
             keys.forEach((key) => {
-                if (key !== 'sylvanus-codex-v41.0') {
+                if (key !== 'sylvanus-codex-v42.0') {
                     console.log('[PWA] Lösche veralteten Cache:', key);
                     caches.delete(key);
                 }
@@ -8544,6 +9003,7 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         renderNodesTab();
         renderInitiativeTab();
         renderPricesTab();
+        initSpellsTab();
 
         loadSyncConfig();
         userHasMadeEdits = false;
@@ -8557,6 +9017,763 @@ CREATE POLICY "Public campaign access" ON campaign_states FOR ALL USING (true) W
         }
         showToast('Sylvanus Spielleiter-Codex bereit (PWA & Offline aktiv).', 'success');
     };
+
+    // =========================================================================
+    // TAB 9: ZAUBERSPRÜCHE (DM-GRIMOIRE) & STATBLOCK-VERLINKUNG
+    // =========================================================================
+    const SPELL_STANDARD_SCHOOLS = [
+        'Bannmagie',
+        'Beschwörung',
+        'Erkenntnismagie',
+        'Hervorrufung',
+        'Illusion',
+        'Nekromantie',
+        'Verzauberung',
+        'Verwandlung'
+    ];
+
+    let spellSelectedIndex = -1;
+    let spellPendingDeleteIndex = -1;
+    let spellSortState = { field: 'level', direction: 'asc' };
+    let spellsInitialized = false;
+
+    function escapeSpellHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function formatSpellLevelLabel(level) {
+        return Number(level) === 0 ? 'Cantrip (Zaubertrick)' : `Grad ${level}`;
+    }
+
+    function cleanStatblockEntryNameForSpell(rawName) {
+        let cleaned = String(rawName || '').trim();
+        cleaned = cleaned.replace(/:+\s*$/, '').trim();
+        // Entferne nachgestellte Klammer-Zusätze wie (1), (1+), (1-2), (3+), (3/Tag) usw.
+        while (/\s*\([^)]*\)\s*$/.test(cleaned)) {
+            cleaned = cleaned.replace(/\s*\([^)]*\)\s*$/, '').trim();
+        }
+        cleaned = cleaned.replace(/:+\s*$/, '').trim();
+        return cleaned;
+    }
+
+    function findLinkedSpellForStatblockName(rawName) {
+        if (!Array.isArray(state.spells) || state.spells.length === 0) return null;
+        const cleaned = cleanStatblockEntryNameForSpell(rawName);
+        if (!cleaned) return null;
+
+        const lower = cleaned.toLowerCase();
+        const exact = state.spells.find(s => s && s.name && s.name.trim().toLowerCase() === lower);
+        if (exact) return exact;
+
+        const compact = lower.replace(/[\s\-–—_]+/g, '');
+        return state.spells.find(s => s && s.name && s.name.trim().toLowerCase().replace(/[\s\-–—_]+/g, '') === compact) || null;
+    }
+
+    function renderSpellTablesHTML(tables) {
+        if (!Array.isArray(tables) || tables.length === 0) return '';
+        return tables.map((tbl) => {
+            if (!tbl || typeof tbl !== 'object') return '';
+            const headers = Array.isArray(tbl.headers) ? tbl.headers : [];
+            const rows = Array.isArray(tbl.rows) ? tbl.rows : [];
+            if (headers.length === 0 && rows.length === 0) return '';
+
+            return `
+                <div class="mt-5 rounded-xl border border-forest-700/80 bg-forest-950/80 overflow-hidden">
+                    ${tbl.title ? `<div class="px-4 py-2 bg-forest-900/90 border-b border-forest-700/80 font-cinzel text-sm font-semibold text-gold-300">${escapeSpellHtml(tbl.title)}</div>` : ''}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                            ${headers.length ? `<thead class="bg-forest-900/70 text-[11px] uppercase tracking-wider text-gray-300 border-b border-forest-700/80">
+                                <tr>${headers.map((h) => `<th class="px-3.5 py-2 font-semibold whitespace-nowrap">${escapeSpellHtml(h)}</th>`).join('')}</tr>
+                            </thead>` : ''}
+                            <tbody class="divide-y divide-forest-800/80">
+                                ${rows.map((row) => `
+                                    <tr class="hover:bg-forest-800/40 transition">
+                                        ${(Array.isArray(row) ? row : []).map((cell) => `<td class="px-3.5 py-2 text-gray-200 whitespace-nowrap">${escapeSpellHtml(cell)}</td>`).join('')}
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }).filter(Boolean).join('');
+    }
+
+    function buildSpellDetailBodyHTML(spell, includeActions, originalIndex) {
+        const paragraphs = (spell.description || '')
+            .split(/\n\s*\n/)
+            .map((p) => p.trim())
+            .filter(Boolean)
+            .map((p) => `<p class="text-sm sm:text-[15px] leading-relaxed text-gray-200">${escapeSpellHtml(p).replace(/\n/g, '<br />')}</p>`)
+            .join('');
+
+        const classesHtml = Array.isArray(spell.classes) && spell.classes.length
+            ? spell.classes.map((cls) => `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gold-500/15 text-gold-300 border border-gold-500/30">${escapeSpellHtml(cls)}</span>`).join('')
+            : '<span class="text-gray-500 text-xs">—</span>';
+
+        const componentsText = Array.isArray(spell.components) && spell.components.length ? spell.components.join(', ') : '—';
+        const higherLevelsHtml = spell.higher_levels && spell.higher_levels.trim() !== ''
+            ? `
+                <div class="mt-5 p-4 rounded-xl bg-amber-950/25 border border-gold-500/30">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-gold-300 mb-1.5">Auf höheren Graden</h3>
+                    <p class="text-sm leading-relaxed text-gray-200">${escapeSpellHtml(spell.higher_levels)}</p>
+                </div>
+            `
+            : '';
+
+        const tablesHtml = renderSpellTablesHTML(spell.tables);
+
+        const actionButtonsHtml = includeActions ? `
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="spellBtnEditCurrent" type="button" data-index="${originalIndex}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-forest-800 hover:bg-forest-700 border border-forest-600 text-gray-200 transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    <span>Bearbeiten</span>
+                </button>
+                <button id="spellBtnDeleteCurrent" type="button" data-index="${originalIndex}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-red-950/50 hover:bg-red-900/60 border border-red-900/70 text-red-300 transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    <span>Löschen</span>
+                </button>
+            </div>
+        ` : '';
+
+        return `
+            <div class="flex flex-col h-full">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h2 class="font-cinzel text-2xl sm:text-3xl font-bold text-gold-300 tracking-wide">
+                            ${escapeSpellHtml(spell.name)}
+                        </h2>
+                        <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-gray-300">
+                            <span><strong class="text-gray-400 font-medium">Grad:</strong> ${escapeSpellHtml(formatSpellLevelLabel(spell.level))}</span>
+                            <span class="text-forest-600">•</span>
+                            <span><strong class="text-gray-400 font-medium">Schule:</strong> ${escapeSpellHtml(spell.school || '—')}</span>
+                        </div>
+                    </div>
+                    ${actionButtonsHtml}
+                </div>
+
+                <div class="parchment-divider my-4"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-forest-900/60 border border-forest-800 rounded-xl p-4 text-sm">
+                    <div>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400">Zeitaufwand</span>
+                        <span class="text-gray-100 font-medium">${escapeSpellHtml(spell.casting_time || '—')}</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400">Reichweite</span>
+                        <span class="text-gray-100 font-medium">${escapeSpellHtml(spell.range || '—')}</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400">Wirkungsdauer</span>
+                        <span class="text-gray-100 font-medium">${escapeSpellHtml(spell.duration || '—')}</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400">Komponenten</span>
+                        <span class="text-gray-100 font-medium">${escapeSpellHtml(componentsText)}</span>
+                    </div>
+                    <div class="sm:col-span-2 pt-2 border-t border-forest-800/80">
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Klasse</span>
+                        <div class="flex flex-wrap gap-1.5">${classesHtml}</div>
+                    </div>
+                </div>
+
+                <div class="mt-5 space-y-3.5">
+                    ${paragraphs}
+                </div>
+
+                ${tablesHtml}
+                ${higherLevelsHtml}
+
+                ${spell.source_page !== null && spell.source_page !== undefined
+                    ? `<div class="mt-auto pt-5 text-right text-xs text-gray-500">
+                        <span class="font-medium text-gray-400">Seite:</span> ${escapeSpellHtml(spell.source_page)}
+                    </div>`
+                    : ''}
+            </div>
+        `;
+    }
+
+    function openSpellReadOnlyPopup(spellName) {
+        const modal = document.getElementById('spellReadOnlyModal');
+        const content = document.getElementById('spellReadOnlyContent');
+        if (!modal || !content) return;
+
+        const spell = findLinkedSpellForStatblockName(spellName);
+        if (!spell) {
+            showToast(`Zauber „${spellName}“ nicht gefunden.`, 'info');
+            return;
+        }
+
+        content.innerHTML = buildSpellDetailBodyHTML(spell, false, -1);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeSpellReadOnlyPopup() {
+        const modal = document.getElementById('spellReadOnlyModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function populateSpellSchoolFilter() {
+        const schoolFilter = document.getElementById('spellSchoolFilter');
+        if (!schoolFilter) return;
+        const currentValue = schoolFilter.value;
+        const set = new Set(SPELL_STANDARD_SCHOOLS);
+        (state.spells || []).forEach((s) => {
+            if (s && s.school) set.add(s.school);
+        });
+        const sorted = Array.from(set).sort((a, b) => a.localeCompare(b, 'de'));
+        schoolFilter.innerHTML =
+            '<option value="all">Alle Schulen</option>' +
+            sorted.map((sc) => `<option value="${escapeSpellHtml(sc)}">${escapeSpellHtml(sc)}</option>`).join('');
+        schoolFilter.value = sorted.includes(currentValue) ? currentValue : 'all';
+    }
+
+    function getFilteredSpellEntries() {
+        const searchInput = document.getElementById('spellSearchInput');
+        const levelFilter = document.getElementById('spellLevelFilter');
+        const schoolFilter = document.getElementById('spellSchoolFilter');
+        const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        const lvl = levelFilter ? levelFilter.value : 'all';
+        const sch = schoolFilter ? schoolFilter.value : 'all';
+
+        return (state.spells || [])
+            .map((spell, originalIndex) => ({ spell, originalIndex }))
+            .filter(({ spell }) => {
+                if (!spell) return false;
+                if (lvl !== 'all' && Number(spell.level) !== Number(lvl)) return false;
+                if (sch !== 'all' && spell.school !== sch) return false;
+                if (q) {
+                    const nameMatch = spell.name.toLowerCase().includes(q);
+                    const classMatch = Array.isArray(spell.classes) && spell.classes.some((c) => c.toLowerCase().includes(q));
+                    if (!nameMatch && !classMatch) return false;
+                }
+                return true;
+            })
+            .sort((a, b) => {
+                if (spellSortState.field === 'name') {
+                    const cmp = a.spell.name.localeCompare(b.spell.name, 'de');
+                    return spellSortState.direction === 'asc' ? cmp : -cmp;
+                }
+                if (a.spell.level !== b.spell.level) {
+                    return spellSortState.direction === 'asc'
+                        ? a.spell.level - b.spell.level
+                        : b.spell.level - a.spell.level;
+                }
+                return a.spell.name.localeCompare(b.spell.name, 'de');
+            });
+    }
+
+    function updateSpellSortIndicators() {
+        const btnSortName = document.getElementById('spellBtnSortName');
+        const btnSortLevel = document.getElementById('spellBtnSortLevel');
+        const sortNameIcon = document.getElementById('spellSortNameIcon');
+        const sortLevelIcon = document.getElementById('spellSortLevelIcon');
+
+        const nameActive = spellSortState.field === 'name';
+        const levelActive = spellSortState.field === 'level';
+
+        if (btnSortName && sortNameIcon) {
+            btnSortName.className = `inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider transition cursor-pointer select-none ${
+                nameActive ? 'text-gold-300 hover:text-gold-200' : 'text-gray-400 hover:text-gold-300'
+            }`;
+            sortNameIcon.textContent = nameActive ? (spellSortState.direction === 'asc' ? '↑' : '↓') : '↕';
+            sortNameIcon.className = nameActive ? 'text-[11px] opacity-100' : 'text-[11px] opacity-40';
+        }
+
+        if (btnSortLevel && sortLevelIcon) {
+            btnSortLevel.className = `inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider transition cursor-pointer select-none ${
+                levelActive ? 'text-gold-300 hover:text-gold-200' : 'text-gray-400 hover:text-gold-300'
+            }`;
+            sortLevelIcon.textContent = levelActive ? (spellSortState.direction === 'asc' ? '↑' : '↓') : '↕';
+            sortLevelIcon.className = levelActive ? 'text-[11px] opacity-100' : 'text-[11px] opacity-40';
+        }
+    }
+
+    function renderSpellDetailPanel() {
+        const spellDetailEl = document.getElementById('spellDetail');
+        if (!spellDetailEl) return;
+        const spell = (state.spells || [])[spellSelectedIndex];
+        if (!spell) {
+            spellDetailEl.innerHTML = '';
+            return;
+        }
+        spellDetailEl.innerHTML = buildSpellDetailBodyHTML(spell, true, spellSelectedIndex);
+
+        const editBtn = document.getElementById('spellBtnEditCurrent');
+        const deleteBtn = document.getElementById('spellBtnDeleteCurrent');
+        if (editBtn) editBtn.addEventListener('click', () => openSpellModal(spellSelectedIndex));
+        if (deleteBtn) deleteBtn.addEventListener('click', () => openSpellDeleteModal(spellSelectedIndex));
+    }
+
+    function renderSpellsTab() {
+        const spellListEl = document.getElementById('spellList');
+        const spellDetailEl = document.getElementById('spellDetail');
+        const resultsCount = document.getElementById('spellResultsCount');
+        const resultsLabel = document.getElementById('spellResultsLabel');
+        const btnDeleteAll = document.getElementById('spellBtnDeleteAll');
+        if (!spellListEl || !spellDetailEl) return;
+
+        populateSpellSchoolFilter();
+        updateSpellSortIndicators();
+
+        const spellsArr = Array.isArray(state.spells) ? state.spells : [];
+        if (btnDeleteAll) {
+            btnDeleteAll.disabled = spellsArr.length === 0;
+        }
+
+        const entries = getFilteredSpellEntries();
+        if (resultsCount) resultsCount.textContent = entries.length;
+        if (resultsLabel) resultsLabel.textContent = entries.length === 1 ? 'Zauber angezeigt' : 'Zauber angezeigt';
+
+        if (spellsArr.length === 0) {
+            spellListEl.innerHTML = `
+                <div class="p-8 text-center text-gray-400">
+                    <p class="text-sm font-medium text-gray-200">Noch keine Zauber vorhanden</p>
+                    <p class="text-xs mt-1.5 leading-relaxed">Importiere eine Zauber-JSON-Datei oder lege manuell einen neuen Zauber an.</p>
+                </div>
+            `;
+            spellDetailEl.innerHTML = `
+                <div class="h-full flex flex-col items-center justify-center text-center py-16 text-gray-500">
+                    <svg class="w-12 h-12 mb-3 opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <p class="text-sm text-gray-400">Dein Zauberbuch ist noch leer.</p>
+                    <p class="text-xs mt-1">Nutze oben <strong class="text-gray-300">„Zauber-JSON importieren“</strong> oder <strong class="text-gray-300">„Neuer Zauber“</strong>.</p>
+                </div>
+            `;
+            return;
+        }
+
+        if (entries.length === 0) {
+            spellListEl.innerHTML = `
+                <div class="p-8 text-center text-gray-400">
+                    <p class="text-sm font-medium text-gray-300">Keine Zauber gefunden</p>
+                    <p class="text-xs mt-1">Passe deine Suche oder Filter an.</p>
+                </div>
+            `;
+            spellDetailEl.innerHTML = `
+                <div class="h-full flex flex-col items-center justify-center text-center py-16 text-gray-500">
+                    <p class="text-sm">Kein passender Zauber zum Anzeigen ausgewählt.</p>
+                </div>
+            `;
+            return;
+        }
+
+        const stillVisible = entries.some((e) => e.originalIndex === spellSelectedIndex);
+        if (!stillVisible) {
+            spellSelectedIndex = entries[0].originalIndex;
+        }
+
+        spellListEl.innerHTML = entries.map(({ spell, originalIndex }) => {
+            const isActive = originalIndex === spellSelectedIndex;
+            const classesPreview = Array.isArray(spell.classes) ? spell.classes.join(', ') : '';
+            return `
+                <button
+                    type="button"
+                    data-spell-index="${originalIndex}"
+                    class="w-full text-left px-3.5 py-2.5 rounded-xl border transition cursor-pointer ${
+                        isActive
+                            ? 'spell-active text-gold-300 shadow-sm'
+                            : 'border-transparent hover:bg-forest-800/60 hover:border-forest-700/80 text-gray-200'
+                    }"
+                >
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-semibold text-sm leading-snug ${isActive ? 'text-gold-300' : 'text-gray-100'}">
+                            ${escapeSpellHtml(spell.name)}
+                        </span>
+                        ${
+                            Number(spell.level) === 0
+                                ? `<span class="shrink-0 flex flex-col items-center leading-tight px-2 py-0.5 rounded-md bg-emerald-950/80 border border-emerald-800/60">
+                                    <span class="text-[10px] font-semibold text-emerald-300">Cantrip</span>
+                                    <span class="text-[9px] font-normal text-gray-400">Zaubertrick</span>
+                                  </span>`
+                                : `<span class="shrink-0 min-w-[24px] text-center text-[11px] font-semibold px-2 py-0.5 rounded-md bg-forest-900 text-gold-300 border border-forest-700">${escapeSpellHtml(spell.level)}</span>`
+                        }
+                    </div>
+                    <div class="mt-1 flex items-center justify-between gap-2 text-[11px] text-gray-400">
+                        <span class="truncate">${escapeSpellHtml(spell.school || '—')}</span>
+                        <span class="truncate text-gray-500 max-w-[55%]">${escapeSpellHtml(classesPreview)}</span>
+                    </div>
+                </button>
+            `;
+        }).join('');
+
+        spellListEl.querySelectorAll('button[data-spell-index]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                spellSelectedIndex = Number(btn.dataset.spellIndex);
+                renderSpellsTab();
+            });
+        });
+
+        renderSpellDetailPanel();
+    }
+
+    function openSpellModal(index = -1) {
+        const spellModal = document.getElementById('spellModal');
+        const spellForm = document.getElementById('spellForm');
+        const modalTitle = document.getElementById('spellModalTitle');
+        const editOriginalIndex = document.getElementById('spellEditOriginalIndex');
+        if (!spellModal || !spellForm) return;
+
+        editOriginalIndex.value = index;
+        if (index >= 0 && state.spells[index]) {
+            const s = state.spells[index];
+            modalTitle.textContent = 'Zauber bearbeiten';
+            document.getElementById('spellFName').value = s.name;
+            document.getElementById('spellFLevel').value = String(s.level);
+            document.getElementById('spellFSchool').value = s.school;
+            document.getElementById('spellFClasses').value = (s.classes || []).join(', ');
+            document.getElementById('spellFCastingTime').value = s.casting_time;
+            document.getElementById('spellFRange').value = s.range;
+            document.getElementById('spellFDuration').value = s.duration;
+            document.getElementById('spellFComponents').value = (s.components || []).join(', ');
+            document.getElementById('spellFSourcePage').value = s.source_page ?? '';
+            document.getElementById('spellFDescription').value = s.description;
+            document.getElementById('spellFHigherLevels').value = s.higher_levels || '';
+        } else {
+            modalTitle.textContent = 'Neuer Zauber';
+            spellForm.reset();
+            document.getElementById('spellFLevel').value = '1';
+        }
+        spellModal.classList.remove('hidden');
+        spellModal.classList.add('flex');
+    }
+
+    function closeSpellModal() {
+        const spellModal = document.getElementById('spellModal');
+        if (!spellModal) return;
+        spellModal.classList.add('hidden');
+        spellModal.classList.remove('flex');
+    }
+
+    function openSpellDeleteModal(index) {
+        spellPendingDeleteIndex = index;
+        const deleteModal = document.getElementById('spellDeleteModal');
+        const deleteModalText = document.getElementById('spellDeleteModalText');
+        const s = (state.spells || [])[index];
+        if (deleteModalText) {
+            deleteModalText.textContent = s
+                ? `Möchtest du „${s.name}“ wirklich dauerhaft aus deiner Liste entfernen?`
+                : 'Möchtest du diesen Zauber wirklich dauerhaft entfernen?';
+        }
+        if (deleteModal) {
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        }
+    }
+
+    function closeSpellDeleteModal() {
+        spellPendingDeleteIndex = -1;
+        const deleteModal = document.getElementById('spellDeleteModal');
+        if (deleteModal) {
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        }
+    }
+
+    function openSpellDeleteAllModal() {
+        if (!Array.isArray(state.spells) || state.spells.length === 0) return;
+        const modal = document.getElementById('spellDeleteAllModal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+    }
+
+    function closeSpellDeleteAllModal() {
+        const modal = document.getElementById('spellDeleteAllModal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    }
+
+    function openSpellImportModal() {
+        const importModal = document.getElementById('spellImportModal');
+        const importError = document.getElementById('spellImportError');
+        const importFileInput = document.getElementById('spellImportFileInput');
+        const importFileName = document.getElementById('spellImportFileName');
+        const importJsonText = document.getElementById('spellImportJsonText');
+        if (importError) {
+            importError.classList.add('hidden');
+            importError.textContent = '';
+        }
+        if (importFileInput) importFileInput.value = '';
+        if (importFileName) importFileName.textContent = 'Keine Datei ausgewählt';
+        if (importJsonText) importJsonText.value = '';
+        if (importModal) {
+            importModal.classList.remove('hidden');
+            importModal.classList.add('flex');
+        }
+    }
+
+    function closeSpellImportModal() {
+        const importModal = document.getElementById('spellImportModal');
+        if (importModal) {
+            importModal.classList.add('hidden');
+            importModal.classList.remove('flex');
+        }
+    }
+
+    function initSpellsTab() {
+        if (spellsInitialized) {
+            renderSpellsTab();
+            return;
+        }
+        spellsInitialized = true;
+        if (!Array.isArray(state.spells)) state.spells = [];
+        spellSelectedIndex = state.spells.length > 0 ? 0 : -1;
+
+        const searchInput = document.getElementById('spellSearchInput');
+        const levelFilter = document.getElementById('spellLevelFilter');
+        const schoolFilter = document.getElementById('spellSchoolFilter');
+        const btnSortName = document.getElementById('spellBtnSortName');
+        const btnSortLevel = document.getElementById('spellBtnSortLevel');
+        const btnResetFilters = document.getElementById('spellBtnResetFilters');
+        const spellForm = document.getElementById('spellForm');
+
+        if (searchInput) searchInput.addEventListener('input', renderSpellsTab);
+        if (levelFilter) levelFilter.addEventListener('change', renderSpellsTab);
+        if (schoolFilter) schoolFilter.addEventListener('change', renderSpellsTab);
+
+        if (btnSortName) {
+            btnSortName.addEventListener('click', () => {
+                if (spellSortState.field === 'name') {
+                    spellSortState.direction = spellSortState.direction === 'asc' ? 'desc' : 'asc';
+                } else {
+                    spellSortState.field = 'name';
+                    spellSortState.direction = 'asc';
+                }
+                renderSpellsTab();
+            });
+        }
+
+        if (btnSortLevel) {
+            btnSortLevel.addEventListener('click', () => {
+                if (spellSortState.field === 'level') {
+                    spellSortState.direction = spellSortState.direction === 'asc' ? 'desc' : 'asc';
+                } else {
+                    spellSortState.field = 'level';
+                    spellSortState.direction = 'asc';
+                }
+                renderSpellsTab();
+            });
+        }
+
+        if (btnResetFilters) {
+            btnResetFilters.addEventListener('click', () => {
+                if (searchInput) searchInput.value = '';
+                if (levelFilter) levelFilter.value = 'all';
+                if (schoolFilter) schoolFilter.value = 'all';
+                spellSortState = { field: 'level', direction: 'asc' };
+                renderSpellsTab();
+            });
+        }
+
+        document.getElementById('spellBtnNew')?.addEventListener('click', () => openSpellModal(-1));
+        document.getElementById('spellBtnCloseModal')?.addEventListener('click', closeSpellModal);
+        document.getElementById('spellBtnCancelModal')?.addEventListener('click', closeSpellModal);
+
+        if (spellForm) {
+            spellForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const idx = Number(document.getElementById('spellEditOriginalIndex').value);
+                const existingTables = idx >= 0 && state.spells[idx] ? state.spells[idx].tables : [];
+
+                const newSpell = normalizeSpell({
+                    name: document.getElementById('spellFName').value,
+                    level: Number(document.getElementById('spellFLevel').value),
+                    school: document.getElementById('spellFSchool').value,
+                    classes: document.getElementById('spellFClasses').value.split(',').map((c) => c.trim()).filter(Boolean),
+                    casting_time: document.getElementById('spellFCastingTime').value,
+                    range: document.getElementById('spellFRange').value,
+                    duration: document.getElementById('spellFDuration').value,
+                    components: document.getElementById('spellFComponents').value.split(',').map((c) => c.trim()).filter(Boolean),
+                    description: document.getElementById('spellFDescription').value,
+                    tables: existingTables,
+                    higher_levels: document.getElementById('spellFHigherLevels').value.trim(),
+                    source_page: document.getElementById('spellFSourcePage').value
+                });
+
+                if (idx >= 0 && state.spells[idx]) {
+                    state.spells[idx] = newSpell;
+                    spellSelectedIndex = idx;
+                    showToast(`„${newSpell.name}“ wurde aktualisiert.`, 'success');
+                } else {
+                    state.spells.push(newSpell);
+                    spellSelectedIndex = state.spells.length - 1;
+                    showToast(`„${newSpell.name}“ wurde hinzugefügt.`, 'success');
+                }
+
+                saveState();
+                renderSpellsTab();
+                renderMonstersTab();
+                renderInitiativeTab();
+                closeSpellModal();
+            });
+        }
+
+        document.getElementById('spellBtnCancelDelete')?.addEventListener('click', closeSpellDeleteModal);
+        document.getElementById('spellBtnConfirmDelete')?.addEventListener('click', () => {
+            if (spellPendingDeleteIndex >= 0 && state.spells[spellPendingDeleteIndex]) {
+                const removedName = state.spells[spellPendingDeleteIndex].name;
+                state.spells.splice(spellPendingDeleteIndex, 1);
+                spellSelectedIndex = state.spells.length > 0 ? Math.max(0, spellPendingDeleteIndex - 1) : -1;
+                saveState();
+                renderSpellsTab();
+                renderMonstersTab();
+                renderInitiativeTab();
+                showToast(`„${removedName}“ wurde gelöscht.`, 'success');
+            }
+            closeSpellDeleteModal();
+        });
+
+        document.getElementById('spellBtnDeleteAll')?.addEventListener('click', openSpellDeleteAllModal);
+        document.getElementById('spellBtnCancelDeleteAll')?.addEventListener('click', closeSpellDeleteAllModal);
+        document.getElementById('spellBtnConfirmDeleteAll')?.addEventListener('click', () => {
+            state.spells = [];
+            spellSelectedIndex = -1;
+            saveState();
+            renderSpellsTab();
+            renderMonstersTab();
+            renderInitiativeTab();
+            closeSpellDeleteAllModal();
+            showToast('Alle Zauber wurden gelöscht.', 'success');
+        });
+
+        document.getElementById('spellBtnOpenImport')?.addEventListener('click', openSpellImportModal);
+        document.getElementById('spellBtnCloseImportModal')?.addEventListener('click', closeSpellImportModal);
+        document.getElementById('spellBtnCancelImportModal')?.addEventListener('click', closeSpellImportModal);
+
+        document.getElementById('spellImportFileInput')?.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const fileNameEl = document.getElementById('spellImportFileName');
+            if (fileNameEl) fileNameEl.textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const txt = document.getElementById('spellImportJsonText');
+                if (txt) txt.value = String(reader.result || '');
+            };
+            reader.readAsText(file, 'utf-8');
+        });
+
+        document.getElementById('spellBtnConfirmImport')?.addEventListener('click', () => {
+            const importError = document.getElementById('spellImportError');
+            const importJsonText = document.getElementById('spellImportJsonText');
+            if (importError) importError.classList.add('hidden');
+            const raw = (importJsonText ? importJsonText.value : '').trim();
+            if (!raw) {
+                if (importError) {
+                    importError.textContent = 'Bitte wähle eine JSON-Datei aus oder füge ein JSON-Array ein.';
+                    importError.classList.remove('hidden');
+                }
+                return;
+            }
+
+            let parsed;
+            try {
+                parsed = JSON.parse(raw);
+            } catch (err) {
+                if (importError) {
+                    importError.textContent = 'Ungültiges JSON-Format: ' + err.message;
+                    importError.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (!Array.isArray(parsed)) {
+                if (importError) {
+                    importError.textContent = 'Das JSON muss ein Array von Zauber-Objekten sein (beginnt mit "[").';
+                    importError.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const validSpells = parsed
+                .filter((item) => item && typeof item === 'object' && typeof item.name === 'string' && item.name.trim() !== '')
+                .map(normalizeSpell);
+
+            if (validSpells.length === 0) {
+                if (importError) {
+                    importError.textContent = 'Es wurden keine gültigen Zauber mit dem Feld "name" gefunden.';
+                    importError.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const modeEl = document.querySelector('input[name="spellImportMode"]:checked');
+            const mode = modeEl ? modeEl.value : 'merge';
+            if (mode === 'replace') {
+                state.spells = validSpells;
+                spellSelectedIndex = 0;
+                showToast(`${validSpells.length} Zauber importiert (Liste ersetzt).`, 'success');
+            } else {
+                let added = 0;
+                let updated = 0;
+                validSpells.forEach((incoming) => {
+                    const existingIdx = state.spells.findIndex(
+                        (s) => s.name.toLowerCase() === incoming.name.toLowerCase()
+                    );
+                    if (existingIdx >= 0) {
+                        state.spells[existingIdx] = incoming;
+                        updated++;
+                    } else {
+                        state.spells.push(incoming);
+                        added++;
+                    }
+                });
+                showToast(`Zauber-Import: ${added} neu, ${updated} aktualisiert.`, 'success');
+            }
+
+            saveState();
+            renderSpellsTab();
+            renderMonstersTab();
+            renderInitiativeTab();
+            closeSpellImportModal();
+        });
+
+        document.getElementById('spellBtnExport')?.addEventListener('click', () => {
+            const json = JSON.stringify(state.spells || [], null, 2);
+            const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'zaubersprueche_backup.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast(`${(state.spells || []).length} Zauber als JSON exportiert.`, 'success');
+        });
+
+        // Read-Only Zauber-Pop-up schließen (Buttons, Backdrop, Escape)
+        const roModal = document.getElementById('spellReadOnlyModal');
+        document.getElementById('spellReadOnlyCloseBtn')?.addEventListener('click', closeSpellReadOnlyPopup);
+        document.getElementById('spellReadOnlyCloseFooterBtn')?.addEventListener('click', closeSpellReadOnlyPopup);
+        roModal?.addEventListener('click', (e) => {
+            if (e.target === roModal) closeSpellReadOnlyPopup();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && roModal && !roModal.classList.contains('hidden')) {
+                closeSpellReadOnlyPopup();
+            }
+        });
+
+        renderSpellsTab();
+    }
 </script>
 </body>
 </html>
